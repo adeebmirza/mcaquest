@@ -1,70 +1,86 @@
 import React, { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { getTopic, getChapter, getSubject, topicsOfChapter, topicsOfSubject, EXAM, SUBJECTS } from '../data/syllabus.js'
+import { useExam } from '../examContext.js'
 import { buildTest, topicCapacity } from '../gen/index.js'
-import { pyqsOfYear } from '../data/pyq.js'
 import { session, toast } from '../session.js'
 import { navigate } from '../App.jsx'
 
 export default function TestSetup({ mode, id }) {
+  const { id: examId, exam, href } = useExam()
+  const { EXAM, SUBJECTS } = exam
   const [negative, setNegative] = useState(true)
   const [pyqSubject, setPyqSubject] = useState('all')
   const [starting, setStarting] = useState(false)
 
   const info = useMemo(() => {
+    const cap = q => Math.min(q, EXAM.totalQuestions)
     if (mode === 'topic') {
-      const t = getTopic(id)
+      const t = exam.getTopic(id)
       if (!t) return null
-      const cap = topicCapacity(id)
-      return { title: t.name, sub: `${t.chapter.name} · ${t.subject.name}`, hue: t.subject.color, max: Math.min(cap, 120), presets: [10, 20, 30, 50].filter(n => n <= cap), def: Math.min(20, cap), subjects: [t.subject] }
+      const c = topicCapacity(examId, id)
+      return { title: t.name, sub: `${t.chapter.name} · ${t.subject.name}`, hue: t.subject.color, max: cap(c), presets: [10, 20, 30, 50].filter(n => n <= c), def: Math.min(20, c), subjects: [t.subject] }
     }
     if (mode === 'chapter') {
-      const c = getChapter(id)
+      const c = exam.getChapter(id)
       if (!c) return null
-      const cap = c.topics.reduce((n, t) => n + topicCapacity(t.id), 0)
-      return { title: c.name, sub: `${c.subject.name} · ${c.topics.length} topics`, hue: c.subject.color, max: Math.min(cap, 120), presets: [25, 50, 100].filter(n => n <= cap), def: Math.min(25, cap), subjects: [c.subject] }
+      const q = c.topics.reduce((n, t) => n + topicCapacity(examId, t.id), 0)
+      return { title: c.name, sub: `${c.subject.name} · ${c.topics.length} topics`, hue: c.subject.color, max: cap(q), presets: [25, 50, 100].filter(n => n <= q), def: Math.min(25, q), subjects: [c.subject] }
     }
     if (mode === 'subject') {
-      const s = getSubject(id)
+      const s = exam.getSubject(id)
       if (!s) return null
-      const cap = topicsOfSubject(id).reduce((n, t) => n + topicCapacity(t.id), 0)
-      return { title: `${s.name} Test`, sub: `${s.chapters.length} chapters · full subject drill`, hue: s.color, max: Math.min(cap, 120), presets: [25, 50, 100].filter(n => n <= cap), def: Math.min(50, cap), subjects: [s] }
+      const q = exam.topicsOfSubject(id).reduce((n, t) => n + topicCapacity(examId, t.id), 0)
+      return { title: `${s.name} Test`, sub: `${s.chapters.length} chapters · full subject drill`, hue: s.color, max: cap(q), presets: [25, 50, 100].filter(n => n <= q), def: Math.min(50, q), subjects: [s] }
     }
     if (mode === 'full') {
-      return { title: 'NIMCET Full Mock Test', sub: 'The real paper — 120 questions, 120 minutes, 960 marks', hue: 'amber', fixed: 120, subjects: SUBJECTS }
+      return { title: `${exam.shortName} Full Mock Test`, sub: `The real paper — ${EXAM.totalQuestions} questions, ${EXAM.durationMin} minutes, ${EXAM.totalMarks} marks`, hue: 'amber', fixed: EXAM.totalQuestions, subjects: SUBJECTS }
     }
     if (mode === 'pyq') {
       const year = Number(id)
-      const pool = pyqsOfYear(year)
+      const pool = exam.pyqsOfYear(year)
       if (!pool.length) return null
-      return { title: `NIMCET ${year} — Previous Year Paper`, sub: 'Every recorded question from this paper', hue: 'violet', year, pool, subjects: SUBJECTS }
+      return { title: `${exam.shortName} ${year} — Previous Year Paper`, sub: `Full paper · ${pool.length} questions · ${EXAM.pyqDuration?.[year] ?? EXAM.durationMin} min`, hue: 'violet', year, pool, subjects: SUBJECTS }
     }
     return null
-  }, [mode, id])
+  }, [exam, examId, mode, id])
 
   const [count, setCount] = useState(() => info?.def ?? 20)
 
+  // For PYQ papers, reflect the year's actual per-subject scheme (e.g. NIMCET 2022 English +3/−0.75).
+  const pyqMarks = useMemo(() => {
+    if (mode !== 'pyq' || !info?.pool) return {}
+    const m = {}
+    for (const p of info.pool) {
+      if (!m[p.subject]) {
+        const s = exam.getSubject(p.subject)
+        m[p.subject] = { marks: p.marks ?? s?.marks, neg: p.neg ?? s?.negative, q: 0 }
+      }
+      m[p.subject].q++
+    }
+    return m
+  }, [mode, info, exam])
+
   if (!info) return (
     <main className="page container">
-      <div className="empty"><div className="big">∅</div>Unknown test target. <a href="#/subjects" style={{ color: 'var(--amber)' }}>Pick a subject</a> or <a href="#/setup/full" style={{ color: 'var(--amber)' }}>take a full mock</a>.</div>
+      <div className="empty"><div className="big">∅</div>Unknown test target. <a href={href('/subjects')} style={{ color: 'var(--amber)' }}>Pick a subject</a> or <a href={href('/setup/full')} style={{ color: 'var(--amber)' }}>take a full mock</a>.</div>
     </main>
   )
 
   const pyqCount = mode === 'pyq'
     ? (pyqSubject === 'all' ? info.pool.length : info.pool.filter(p => p.subject === pyqSubject).length)
     : 0
-  const finalCount = mode === 'full' ? 120 : mode === 'pyq' ? pyqCount : count
+  const finalCount = mode === 'full' ? EXAM.totalQuestions : mode === 'pyq' ? pyqCount : count
   const durationMin = mode === 'full' ? EXAM.durationMin
-    : mode === 'pyq' ? Math.max(10, Math.round(pyqCount * 1.5))
+    : mode === 'pyq' ? (pyqSubject === 'all' ? (EXAM.pyqDuration?.[Number(id)] ?? EXAM.durationMin) : Math.max(10, Math.round(pyqCount * 1.5)))
     : Math.max(mode === 'topic' ? 5 : mode === 'chapter' ? 8 : 10, Math.round(finalCount * 1.2))
 
-  const clamp = n => Math.max(5, Math.min(info.max ?? 120, n))
+  const clamp = n => Math.max(5, Math.min(info.max ?? EXAM.totalQuestions, n))
 
   const start = () => {
     if (finalCount < 1) { toast('No questions match this selection'); return }
     setStarting(true)
     setTimeout(() => {
-      const config = { mode, id, count: finalCount, negative, seed: Math.floor(Math.random() * 1e9), year: mode === 'pyq' ? Number(id) : undefined, pyqSubject: mode === 'pyq' ? pyqSubject : undefined }
+      const config = { exam: examId, mode, id, count: finalCount, negative, seed: Math.floor(Math.random() * 1e9), year: mode === 'pyq' ? Number(id) : undefined, pyqSubject: mode === 'pyq' ? pyqSubject : undefined }
       const test = buildTest(config)
       if (!test.questions.length) { setStarting(false); toast('Could not build this test — try another target'); return }
       session.test = test
@@ -75,7 +91,7 @@ export default function TestSetup({ mode, id }) {
 
   return (
     <main className={`page container hue-${info.hue}`}>
-      <div className="crumbs rise"><a href="#/">Home</a> <span>/</span> <span>Test setup</span></div>
+      <div className="crumbs rise"><a href={href('/')}>Home</a> <span>/</span> <span>Test setup</span></div>
       <h1 className="page-title rise d1">{info.title}</h1>
       <p className="page-sub rise d2">{info.sub}</p>
 
@@ -137,16 +153,16 @@ export default function TestSetup({ mode, id }) {
             <div className="setup-row">
               <div>
                 <div className="setup-label">Fixed exam format</div>
-                <div className="setup-hint">Math 50 · Reasoning 40 · Computer 10 · English 20</div>
+                <div className="setup-hint">{EXAM.sections.map(sec => `${exam.getSubject(sec.subject).short} ${sec.q}`).join(' · ')}</div>
               </div>
-              <span className="chip accent">120 Q · 960 marks</span>
+              <span className="chip accent">{EXAM.totalQuestions} Q · {EXAM.totalMarks} marks</span>
             </div>
           )}
 
           <div className="setup-row">
             <div>
               <div className="setup-label">Negative marking</div>
-              <div className="setup-hint">Real NIMCET rules: −25% of the question's marks per wrong answer</div>
+              <div className="setup-hint">{EXAM.negativeRule}</div>
             </div>
             <button className={`toggle ${negative ? 'on' : ''}`} role="switch" aria-checked={negative} aria-label="Negative marking" onClick={() => setNegative(n => !n)} />
           </div>
@@ -163,16 +179,19 @@ export default function TestSetup({ mode, id }) {
         <div className="panel">
           <div className="panel-title">What you'll face</div>
           <div style={{ display: 'grid', gap: 10 }}>
-            {info.subjects.map(s => (
-              <div key={s.id} className={`hist-row hue-${s.color}`} style={{ marginBottom: 0 }}>
-                <span style={{ color: `var(--${s.color})`, fontSize: 18 }}>{s.icon}</span>
-                <div>
-                  <div className="hist-title">{s.name}</div>
-                  <div className="hist-date">+{s.marks} / −{negative ? s.negative : 0} per question</div>
+            {info.subjects.map(s => {
+              const mk = mode === 'pyq' ? (pyqMarks[s.id] ?? { marks: s.marks, neg: s.negative, q: 0 }) : { marks: s.marks, neg: s.negative, q: s.questions }
+              return (
+                <div key={s.id} className={`hist-row hue-${s.color}`} style={{ marginBottom: 0 }}>
+                  <span style={{ color: `var(--${s.color})`, fontSize: 18 }}>{s.icon}</span>
+                  <div>
+                    <div className="hist-title">{s.name}</div>
+                    <div className="hist-date">+{mk.marks} / −{negative ? mk.neg : 0} per question</div>
+                  </div>
+                  {(mode === 'full' || mode === 'pyq') && <span className="hist-score">{mk.q} Q</span>}
                 </div>
-                {mode === 'full' && <span className="hist-score">{s.questions} Q</span>}
-              </div>
-            ))}
+              )
+            })}
           </div>
           <div className="notice" style={{ marginBottom: 0 }}>
             <span className="ico">⏱</span>

@@ -1,15 +1,16 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { getTopic } from '../data/syllabus.js'
+import { useExam } from '../examContext.js'
 import { EASE } from '../motion.jsx'
 
-const KEYS = ['A', 'B', 'C', 'D']
+const KEYS = ['A', 'B', 'C', 'D', 'E']
 
 // mode: 'browse' (click reveals answer + solution) | 'test' (select only) | 'review' (locked, shows outcome)
 export default function QuestionCard({ q, index, mode = 'browse', selected, onSelect, hueClass = '' }) {
+  const { exam } = useExam()
   const [revealed, setRevealed] = useState(false)
   const [pick, setPick] = useState(null)
-  const topic = getTopic(q.topic)
+  const topic = exam.getTopic(q.topic)
   const showOutcome = mode === 'review' || (mode === 'browse' && revealed)
   const sel = mode === 'browse' ? pick : selected
 
@@ -35,12 +36,19 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
     >
       <div className="q-head">
         <span className="q-num">Q{index != null ? index + 1 : ''}</span>
-        {q.year && <span className="q-tag year">NIMCET {q.year}</span>}
+        {q.year && <span className="q-tag year">{exam.shortName} {q.year}</span>}
         {q.src === 'verified' && <span className="q-tag verified">✓ verified</span>}
+        {q.src === 'paper' && <span className="q-tag paper">full paper</span>}
         {q.src === 'memory' && <span className="q-tag memory">memory-based</span>}
+        {q.dropped && <span className="q-tag dropped">dropped · marks to all</span>}
         {topic && <span className="q-tag">{topic.name}</span>}
         {q.difficulty && q.difficulty !== 'PYQ' && <span className={`q-tag diff-${q.difficulty}`}>{q.difficulty}</span>}
       </div>
+      {q.img && (
+        <div className="q-figure">
+          <img src={q.img} alt={`Question ${q.n ?? index + 1} figure`} loading="lazy" />
+        </div>
+      )}
       {q.passage && (
         <div className="passage-box">
           <h4>{q.passage.title}</h4>
@@ -90,7 +98,13 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
           </motion.div>
         )}
       </AnimatePresence>
-      {mode === 'review' && sel == null && (
+      {showOutcome && q.dropped && (
+        <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>Dropped · </strong>This question was officially dropped by the exam body; full marks were awarded to all candidates. Any option you pick scores here.</div>
+      )}
+      {showOutcome && q.flag && (
+        <div className="q-flag"><strong>Source note · </strong>{q.flag}</div>
+      )}
+      {mode === 'review' && sel == null && !q.dropped && (
         <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>Not attempted · </strong>Correct answer is {KEYS[q.answer]}.</div>
       )}
     </motion.div>

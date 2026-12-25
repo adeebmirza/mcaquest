@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { session, toast } from '../session.js'
 import { buildTest, marksFor } from '../gen/index.js'
-import { getSubject } from '../data/syllabus.js'
+import { useExam } from '../examContext.js'
 import { getHistory, clearHistory } from '../store.js'
 import { navigate } from '../App.jsx'
 import QuestionCard from './QuestionCard.jsx'
@@ -12,9 +12,10 @@ const R = 96
 const CIRC = 2 * Math.PI * R
 
 export default function Results() {
+  const { id: examId, exam, href } = useExam()
   const { test, answers, analysis, config } = session.result
   const [filter, setFilter] = useState('all')
-  const [history, setHistory] = useState(getHistory)
+  const [history, setHistory] = useState(() => getHistory(examId))
   const [confirmClear, setConfirmClear] = useState(false)
 
   const pct = analysis.maxScore ? Math.max(0, analysis.score) / analysis.maxScore : 0
@@ -29,7 +30,7 @@ export default function Results() {
   const reviewIdx = test.questions.map((_, i) => i).filter(i => filter === 'all' || outcome(i) === filter)
 
   const retake = () => {
-    const cfg = { ...(config || { mode: test.mode, count: test.questions.length }), seed: Math.floor(Math.random() * 1e9), negative: test.negative }
+    const cfg = { exam: examId, ...(config || { mode: test.mode, count: test.questions.length }), seed: Math.floor(Math.random() * 1e9), negative: test.negative }
     const fresh = buildTest(cfg)
     session.test = fresh
     session.config = cfg
@@ -38,7 +39,7 @@ export default function Results() {
 
   const doClear = () => {
     if (!confirmClear) { setConfirmClear(true); return }
-    clearHistory()
+    clearHistory(examId)
     setHistory([])
     setConfirmClear(false)
     toast('History cleared')
@@ -49,7 +50,7 @@ export default function Results() {
       <div className="crumbs rise"><a href="#/">Home</a> <span>/</span> <span>Results</span></div>
       <h1 className="page-title rise d1">{test.title}</h1>
       <p className="page-sub rise d2">
-        Attempted {analysis.attempted} of {test.questions.length} · {test.negative ? 'real NIMCET negative marking applied' : 'practice mode — no negative marking'}
+        Attempted {analysis.attempted} of {test.questions.length} · {test.negative ? `real ${exam.shortName} negative marking applied` : 'practice mode — no negative marking'}
       </p>
 
       <div className="panel rise d3" style={{ marginTop: 26 }}>
@@ -92,8 +93,8 @@ export default function Results() {
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={retake}>↻ Retake with fresh questions</button>
-              <a href="#/subjects" className="btn btn-ghost">Drill another topic</a>
-              {test.mode !== 'full' && <a href="#/setup/full" className="btn btn-ghost">⚡ Full mock</a>}
+              <a href={href('/subjects')} className="btn btn-ghost">Drill another topic</a>
+              {test.mode !== 'full' && <a href={href('/setup/full')} className="btn btn-ghost">⚡ Full mock</a>}
             </div>
           </div>
         </div>
@@ -102,8 +103,8 @@ export default function Results() {
           <div className="sec-analysis">
             <div className="panel-title">Section analysis</div>
             {analysis.sections.map((sec, si) => {
-              const s = getSubject(sec.subject)
-              const max = sec.total * marksFor(sec.subject).marks
+              const s = exam.getSubject(sec.subject)
+              const max = sec.total * marksFor(examId, sec.subject).marks
               return (
                 <div key={sec.subject} className="sec-row" style={{ '--accent': `var(--${s.color})` }}>
                   <div className="sec-name"><i /> {s.icon} {s.short}</div>
@@ -148,7 +149,7 @@ export default function Results() {
                 index={i}
                 mode="review"
                 selected={answers[i]}
-                hueClass={`hue-${getSubject(test.questions[i].subject)?.color || 'amber'}`}
+                hueClass={`hue-${exam.getSubject(test.questions[i].subject)?.color || 'amber'}`}
               />
             ))
           )}

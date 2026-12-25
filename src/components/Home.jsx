@@ -1,9 +1,8 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import Countdown from './Countdown.jsx'
-import { SUBJECTS, EXAM } from '../data/syllabus.js'
-import { BANK_STATS } from '../gen/index.js'
-import { PYQS } from '../data/pyq.js'
+import { useExam } from '../examContext.js'
+import { bankStats } from '../gen/index.js'
 import { getHistory, getBestMock } from '../store.js'
 import { Reveal, Stagger, Item, Counter, Magnetic, useSpotlight, EASE } from '../motion.jsx'
 import heroArt from '../assets/hero.webp'
@@ -20,8 +19,12 @@ const heroItem = {
 }
 
 export default function Home() {
-  const best = getBestMock()
-  const history = getHistory().slice(0, 3)
+  const { id: examId, exam, href } = useExam()
+  const { EXAM, SUBJECTS, PYQS, PYQ_YEARS } = exam
+  const stats = bankStats(examId)
+  const topicCount = exam.allTopics().length
+  const best = getBestMock(examId)
+  const history = getHistory(examId).slice(0, 3)
   const spotlight = useSpotlight()
   return (
     <main>
@@ -29,18 +32,18 @@ export default function Home() {
         <div className="hero-grid">
           <motion.div variants={heroStagger} initial="hidden" animate="show">
             <motion.div variants={heroItem}>
-              <span className="hero-kicker"><span className="dot" /> NIMCET 2027 · NIT MCA Common Entrance Test</span>
+              <span className="hero-kicker"><span className="dot" /> {EXAM.name} · {EXAM.fullName}</span>
             </motion.div>
             <motion.h1 variants={heroItem}>
               Forge your rank.<br /><span className="serif">One question at a time.</span>
             </motion.h1>
             <motion.p className="hero-sub" variants={heroItem}>
-              Five years of previous-year questions, a {fmtK(BANK_STATS.total)}+ question bank across every syllabus topic,
-              and full-length mock tests with the real +12/−3 marking scheme. Everything you need to walk into June 2027 ready.
+              {PYQ_YEARS.length} years of previous-year questions, a {fmtK(stats.total)}+ question bank across every syllabus topic,
+              and full-length mock tests with the {EXAM.markingLabel}. Everything you need to walk into {EXAM.heroDate} ready.
             </motion.p>
             <motion.div className="hero-actions" variants={heroItem}>
-              <Magnetic><a href="#/setup/full" className="btn btn-primary btn-lg">⚡ Start Full Mock — 120 Q / 120 min</a></Magnetic>
-              <a href="#/pyq" className="btn btn-ghost btn-lg">Browse 5-Year PYQs</a>
+              <Magnetic><a href={href('/setup/full')} className="btn btn-primary btn-lg">⚡ Start Full Mock — {EXAM.totalQuestions} Q / {EXAM.durationMin} min</a></Magnetic>
+              <a href={href('/pyq')} className="btn btn-ghost btn-lg">Browse {PYQ_YEARS.length}-Year PYQs</a>
             </motion.div>
             <motion.div variants={heroItem}><Countdown /></motion.div>
           </motion.div>
@@ -52,7 +55,7 @@ export default function Home() {
           >
             <motion.img
               src={heroArt}
-              alt="Ascending obsidian steps with glowing gold edges — the climb to your NIT seat"
+              alt="Ascending obsidian steps with glowing gold edges — the climb to your MCA seat"
               animate={{ y: [0, -12, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -60,19 +63,19 @@ export default function Home() {
         </div>
         <Stagger className="stat-strip" gap={0.08}>
           <Item className="stat-cell" style={{ '--accent': 'var(--amber)' }}>
-            <div className="stat-num"><Counter to={BANK_STATS.total} format={n => `${fmtK(n)}+`} /></div>
+            <div className="stat-num"><Counter to={stats.total} format={n => `${fmtK(n)}+`} /></div>
             <div className="stat-label">practice questions</div>
           </Item>
           <Item className="stat-cell" style={{ '--accent': 'var(--violet)' }}>
             <div className="stat-num"><Counter to={PYQS.length} /></div>
-            <div className="stat-label">PYQs · 2022–2026</div>
+            <div className="stat-label">PYQs · {exam.yearsLabel}</div>
           </Item>
           <Item className="stat-cell" style={{ '--accent': 'var(--cyan)' }}>
-            <div className="stat-num"><Counter to={72} /></div>
+            <div className="stat-num"><Counter to={topicCount} /></div>
             <div className="stat-label">syllabus topics covered</div>
           </Item>
           <Item className="stat-cell" style={{ '--accent': 'var(--rose)' }}>
-            <div className="stat-num"><Counter to={960} /></div>
+            <div className="stat-num"><Counter to={EXAM.totalMarks} /></div>
             <div className="stat-label">marks · real exam pattern</div>
           </Item>
         </Stagger>
@@ -81,13 +84,13 @@ export default function Home() {
       <section className="container section">
         <Reveal className="section-head">
           <h2 className="section-title">Choose your battlefield</h2>
-          <a href="#/subjects" className="btn btn-ghost btn-sm">All subjects →</a>
+          <a href={href('/subjects')} className="btn btn-ghost btn-sm">All subjects →</a>
         </Reveal>
         <Stagger className="subject-grid">
           {SUBJECTS.map(s => (
             <motion.a
               key={s.id}
-              href={`#/subject/${s.id}`}
+              href={href(`/subject/${s.id}`)}
               className={`subject-card hue-${s.color}`}
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
               onMouseMove={spotlight}
@@ -96,7 +99,7 @@ export default function Home() {
               <h3>{s.name}</h3>
               <p className="blurb">{s.blurb}</p>
               <div className="subject-meta">
-                <span className="chip accent">{s.questions} questions</span>
+                <span className="chip accent">{s.questions} {EXAM.qUnit}</span>
                 <span className="chip">+{s.marks} / −{s.negative}</span>
                 <span className="chip">{s.weight}</span>
               </div>
@@ -108,7 +111,7 @@ export default function Home() {
       <section className="container section">
         <Reveal className="section-head">
           <h2 className="section-title">The real exam pattern</h2>
-          <span className="section-sub">CBT · 120 minutes · 25% negative marking</span>
+          <span className="section-sub">CBT · {EXAM.durationMin} minutes · {EXAM.negativePct}% negative marking</span>
         </Reveal>
         <Reveal className="table-wrap" delay={0.08}>
           <table className="pattern-table">
@@ -130,9 +133,9 @@ export default function Home() {
               })}
               <tr>
                 <td><strong>Total</strong></td>
-                <td className="num"><strong>120</strong></td>
+                <td className="num"><strong>{EXAM.totalQuestions}</strong></td>
                 <td></td><td></td>
-                <td className="num" style={{ color: 'var(--amber)' }}><strong>960</strong></td>
+                <td className="num" style={{ color: 'var(--amber)' }}><strong>{EXAM.totalMarks}</strong></td>
               </tr>
             </tbody>
           </table>
@@ -153,21 +156,20 @@ export default function Home() {
             <div className="panel-title" style={{ color: 'var(--violet)' }}>② Test yourself</div>
             <p style={{ color: 'var(--muted)', fontSize: 14 }}>
               Timed tests at topic, chapter, subject or full-exam scale. Question palette, mark-for-review,
-              auto-submit and the exact NIMCET marking scheme.
+              auto-submit and the exact {exam.shortName} marking scheme.
             </p>
           </Item>
           <Item className="panel">
             <div className="panel-title" style={{ color: 'var(--cyan)' }}>③ Study the PYQs</div>
             <p style={{ color: 'var(--muted)', fontSize: 14 }}>
-              2022–2026 papers, labelled by year, subject and topic. 2024–25 questions verified against published
-              keys; the rest are clearly marked memory-based.
+              {exam.yearsLabel} papers, labelled by year, subject and topic. {EXAM.pyqNote}
             </p>
           </Item>
           <Item className="panel">
             <div className="panel-title" style={{ color: 'var(--rose)' }}>④ Track the climb</div>
             <p style={{ color: 'var(--muted)', fontSize: 14 }}>
               Every attempt is scored, section-analysed and saved locally. Watch your best mock score climb
-              as June approaches.
+              as {EXAM.heroDate} approaches.
             </p>
           </Item>
         </Stagger>
@@ -197,9 +199,9 @@ export default function Home() {
       <Reveal className="container section" style={{ textAlign: 'center', padding: '30px 0 10px' }}>
         <h2 className="section-title" style={{ fontSize: 30 }}>The clock is already running.</h2>
         <p className="section-sub" style={{ margin: '10px auto 26px', maxWidth: 480 }}>
-          120 questions. 960 marks. One seat at an NIT. Start a full mock now and find your baseline.
+          {EXAM.totalQuestions} questions. {EXAM.totalMarks} marks. {EXAM.seatLine} Start a full mock now and find your baseline.
         </p>
-        <Magnetic><a href="#/setup/full" className="btn btn-primary btn-lg">⚡ Take the Full Mock</a></Magnetic>
+        <Magnetic><a href={href('/setup/full')} className="btn btn-primary btn-lg">⚡ Take the Full Mock</a></Magnetic>
       </Reveal>
     </main>
   )

@@ -1,16 +1,18 @@
 import React from 'react'
-import { SUBJECTS, EXAM } from '../data/syllabus.js'
+import { useExam } from '../examContext.js'
 import { Reveal } from '../motion.jsx'
 
 export default function SyllabusPage() {
+  const { exam, href } = useExam()
+  const { EXAM, SUBJECTS } = exam
   const topicCount = SUBJECTS.reduce((n, s) => n + s.chapters.reduce((m, c) => m + c.topics.length, 0), 0)
   return (
     <main className="page container">
-      <div className="crumbs rise"><a href="#/">Home</a> <span>/</span> <span>Syllabus</span></div>
-      <h1 className="page-title rise d1">NIMCET 2027 Syllabus</h1>
+      <div className="crumbs rise"><a href={href('/')}>Home</a> <span>/</span> <span>Syllabus</span></div>
+      <h1 className="page-title rise d1">{EXAM.name} Syllabus</h1>
       <p className="page-sub rise d2">
         The complete official syllabus — {SUBJECTS.length} subjects, {topicCount} topics — mapped one-to-one to practice
-        banks and PYQs. Every topic below is clickable in the <a href="#/subjects" style={{ color: 'var(--amber)' }}>Subjects</a> area.
+        banks and PYQs. Every topic below is clickable in the <a href={href('/subjects')} style={{ color: 'var(--amber)' }}>Subjects</a> area.
       </p>
 
       <section className="section">
@@ -47,10 +49,7 @@ export default function SyllabusPage() {
         </div>
         <div className="notice">
           <span className="ico">ℹ</span>
-          <span>
-            Mathematics alone carries <strong style={{ color: 'var(--amber)' }}>600 of 960 marks</strong> — it decides your rank.
-            Each wrong answer costs 25% of that question's marks. There is no sectional cutoff; the merit list is on total score.
-          </span>
+          <span>{EXAM.patternNote}</span>
         </div>
       </section>
 
@@ -60,7 +59,7 @@ export default function SyllabusPage() {
             <h2 className="section-title">
               <span style={{ color: `var(--${s.color})`, marginRight: 10 }}>{s.icon}</span>{s.name}
             </h2>
-            <a href={`#/subject/${s.id}`} className="btn btn-ghost btn-sm">Practice {s.short} →</a>
+            <a href={href(`/subject/${s.id}`)} className="btn btn-ghost btn-sm">Practice {s.short} →</a>
           </div>
           <div className="syl-grid">
             {s.chapters.map(ch => (
@@ -80,7 +79,7 @@ export default function SyllabusPage() {
         <p className="section-sub" style={{ margin: '10px auto 22px', maxWidth: 460 }}>
           Every topic above has a deep practice bank with worked solutions. Start anywhere.
         </p>
-        <a href="#/subjects" className="btn btn-primary btn-lg">Browse subjects & chapters</a>
+        <a href={href('/subjects')} className="btn btn-primary btn-lg">Browse subjects & chapters</a>
       </section>
     </main>
   )

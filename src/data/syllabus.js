@@ -11,7 +11,7 @@ export const SUBJECTS = [
     questions: 50,
     marks: 12,
     negative: 3,
-    weight: '600 / 960 marks',
+    weight: '600 / 1000 marks',
     blurb: 'The rank-decider. 50 questions of 10+2 level mathematics carrying 62.5% of the total score.',
     chapters: [
       {
@@ -82,7 +82,7 @@ export const SUBJECTS = [
     questions: 40,
     marks: 6,
     negative: 1.5,
-    weight: '240 / 960 marks',
+    weight: '240 / 1000 marks',
     blurb: '40 questions of puzzles, series, arrangements and quantitative aptitude. Speed + accuracy section.',
     chapters: [
       {
@@ -125,11 +125,11 @@ export const SUBJECTS = [
     short: 'Computer',
     icon: '⌘',
     color: 'cyan',
-    questions: 10,
+    questions: 20,
     marks: 6,
     negative: 1.5,
-    weight: '60 / 960 marks',
-    blurb: '10 questions on data representation, boolean algebra, CPU, memory, OS and networking. High ROI.',
+    weight: '120 / 1000 marks',
+    blurb: '20 questions on data representation, boolean algebra, CPU, memory, OS and networking. High ROI.',
     chapters: [
       {
         id: 'data-representation', name: 'Data Representation & Digital Logic', topics: [
@@ -164,11 +164,11 @@ export const SUBJECTS = [
     short: 'English',
     icon: '✎',
     color: 'rose',
-    questions: 20,
-    marks: 3,
-    negative: 0.75,
-    weight: '60 / 960 marks',
-    blurb: '20 questions of vocabulary, grammar and comprehension. Fast marks for the prepared.',
+    questions: 10,
+    marks: 4,
+    negative: 1,
+    weight: '40 / 1000 marks',
+    blurb: '10 questions of vocabulary, grammar and comprehension. Fast marks for the prepared.',
     chapters: [
       {
         id: 'vocabulary', name: 'Vocabulary', topics: [
@@ -199,19 +199,30 @@ export const SUBJECTS = [
 export const EXAM = {
   name: 'NIMCET 2027',
   fullName: 'NIT MCA Common Entrance Test',
+  shortName: 'NIMCET',
   totalQuestions: 120,
-  totalMarks: 960,
+  totalMarks: 1000,
   durationMin: 120,
   negativePct: 25,
   // NIMCET is traditionally held in the first half of June
   examDate: '2027-06-08T09:00:00+05:30',
+  dateLabel: 'June 8',
+  heroDate: 'June 2027',
   conducting: 'NITs (rotating)',
   mode: 'Computer Based Test',
+  qUnit: 'questions',
+  qUnitShort: 'Q in exam',
+  markingLabel: 'real +12/−3 marking scheme',
+  negativeRule: 'Real NIMCET rules: −25% of the question\'s marks per wrong answer',
+  seatLine: 'One seat at an NIT.',
+  patternNote: 'Mathematics alone carries 600 of 1000 marks — it decides your rank. Each wrong answer costs 25% of that question\'s marks. There is no sectional cutoff; the merit list is on total score.',
+  pyqNote: 'Full papers for 2022–2026, transcribed from published coaching archives and cross-checked against published answer keys. NIMCET does not officially release question papers.',
+  pyqPaperNotice: 'transcribed from published coaching archives and cross-checked against the published answer key. NIMCET does not officially release question papers, so wording follows the reconstruction.',
   sections: [
     { subject: 'math', q: 50, marks: 12, total: 600, neg: 3 },
     { subject: 'reasoning', q: 40, marks: 6, total: 240, neg: 1.5 },
-    { subject: 'computer', q: 10, marks: 6, total: 60, neg: 1.5 },
-    { subject: 'english', q: 20, marks: 3, total: 60, neg: 0.75 }
+    { subject: 'computer', q: 20, marks: 6, total: 120, neg: 1.5 },
+    { subject: 'english', q: 10, marks: 4, total: 40, neg: 1 }
   ]
 }
 

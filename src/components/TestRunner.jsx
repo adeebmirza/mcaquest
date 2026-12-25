@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { session, toast } from '../session.js'
 import { analyze } from '../gen/index.js'
 import { saveAttempt } from '../store.js'
-import { getSubject, EXAM } from '../data/syllabus.js'
+import { useExam } from '../examContext.js'
 import { navigate } from '../App.jsx'
 import { scrollToTop } from '../scroll.js'
 import QuestionCard from './QuestionCard.jsx'
@@ -15,6 +15,7 @@ const fmtTime = s => {
 }
 
 export default function TestRunner() {
+  const { id: examId, exam } = useExam()
   const test = session.test
   const total = test.durationMin * 60
   const endRef = useRef(Date.now() + total * 1000)
@@ -39,6 +40,7 @@ export default function TestRunner() {
     const analysis = analyze(test, answers)
     const date = Date.now()
     saveAttempt({
+      exam: examId,
       mode: test.mode, title: test.title, score: analysis.score, maxScore: analysis.maxScore,
       correct: analysis.correct, wrong: analysis.wrong, skipped: analysis.skipped,
       accuracy: analysis.accuracy, date,
@@ -83,8 +85,8 @@ export default function TestRunner() {
     test.questions.forEach((qq, i) => {
       if (!seen.has(qq.subject)) { seen.add(qq.subject); out.push({ subject: qq.subject, start: i }) }
     })
-    return EXAM.sections.map(s => out.find(o => o.subject === s.subject)).filter(Boolean)
-  }, [test])
+    return exam.EXAM.sections.map(s => out.find(o => o.subject === s.subject)).filter(Boolean)
+  }, [test, exam])
 
   const timerCls = remaining < total * 0.1 ? 'crit' : remaining < total * 0.25 ? 'warn' : ''
 
@@ -123,7 +125,7 @@ export default function TestRunner() {
           {sectionStarts.length > 0 && (
             <div className="section-tabs">
               {sectionStarts.map(s => {
-                const sub = getSubject(s.subject)
+                const sub = exam.getSubject(s.subject)
                 return (
                   <button
                     key={s.subject}
@@ -143,7 +145,7 @@ export default function TestRunner() {
             mode="test"
             selected={answers[idx]}
             onSelect={select}
-            hueClass={`hue-${getSubject(q.subject)?.color || 'amber'}`}
+            hueClass={`hue-${exam.getSubject(q.subject)?.color || 'amber'}`}
           />
 
           <div className="runner-nav">

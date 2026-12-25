@@ -1,27 +1,30 @@
 import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { EXAM } from '../data/syllabus.js'
-
-function diff() {
-  const ms = Math.max(0, new Date(EXAM.examDate).getTime() - Date.now())
-  return {
-    days: Math.floor(ms / 86400000),
-    hours: Math.floor(ms / 3600000) % 24,
-    mins: Math.floor(ms / 60000) % 60,
-    secs: Math.floor(ms / 1000) % 60
-  }
-}
+import { useExam } from '../examContext.js'
 
 export default function Countdown() {
+  const { exam } = useExam()
+  const target = new Date(exam.EXAM.examDate).getTime()
+  const diff = () => {
+    const ms = Math.max(0, target - Date.now())
+    return {
+      days: Math.floor(ms / 86400000),
+      hours: Math.floor(ms / 3600000) % 24,
+      mins: Math.floor(ms / 60000) % 60,
+      secs: Math.floor(ms / 1000) % 60
+    }
+  }
   const [t, setT] = useState(diff)
   useEffect(() => {
+    setT(diff())
     const id = setInterval(() => setT(diff()), 1000)
     return () => clearInterval(id)
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target])
   const cells = [[t.days, 'days'], [t.hours, 'hours'], [t.mins, 'mins'], [t.secs, 'secs']]
   return (
     <div className="countdown">
-      <span className="cd-label">NIMCET 2027 · June 8</span>
+      <span className="cd-label">{exam.shortName} · {exam.EXAM.dateLabel}</span>
       {cells.map(([v, u]) => (
         <div className="cd-cell" key={u}>
           <AnimatePresence mode="popLayout" initial={false}>
