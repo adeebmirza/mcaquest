@@ -3,6 +3,7 @@ import { getTopic } from '../data/syllabus.js'
 import { getTopicQuestions, topicCapacity, hasGenerator } from '../gen/index.js'
 import { pyqsOfTopic } from '../data/pyq.js'
 import QuestionCard from './QuestionCard.jsx'
+import { Glider } from '../motion.jsx'
 
 export default function TopicPage({ id }) {
   const topic = getTopic(id)
@@ -50,10 +51,12 @@ export default function TopicPage({ id }) {
 
       <div className="tabs rise d2" style={{ marginTop: 26 }}>
         <button className={`tab ${tab === 'practice' ? 'active' : ''}`} onClick={() => setTab('practice')}>
-          Practice ({questions.length})
+          {tab === 'practice' && <Glider id="topic-tabs" />}
+          <span className="tab-label">Practice ({questions.length})</span>
         </button>
         <button className={`tab ${tab === 'pyq' ? 'active' : ''}`} onClick={() => setTab('pyq')}>
-          PYQs ({pyqs.length})
+          {tab === 'pyq' && <Glider id="topic-tabs" />}
+          <span className="tab-label">PYQs ({pyqs.length})</span>
         </button>
       </div>
 

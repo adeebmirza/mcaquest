@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { getTopic, getChapter, getSubject, topicsOfChapter, topicsOfSubject, EXAM, SUBJECTS } from '../data/syllabus.js'
 import { buildTest, topicCapacity } from '../gen/index.js'
 import { pyqsOfYear } from '../data/pyq.js'
@@ -91,7 +92,16 @@ export default function TestSetup({ mode, id }) {
                 </div>
                 <div className="stepper">
                   <button onClick={() => setCount(c => clamp(c - 5))} aria-label="Fewer questions">−</button>
-                  <span className="val">{count}</span>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={count}
+                      className="val"
+                      initial={{ y: 10, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -10, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    >{count}</motion.span>
+                  </AnimatePresence>
                   <button onClick={() => setCount(c => clamp(c + 5))} aria-label="More questions">＋</button>
                 </div>
               </div>
@@ -168,9 +178,15 @@ export default function TestSetup({ mode, id }) {
             <span className="ico">⏱</span>
             <span>{finalCount} questions · {durationMin} minutes. Question palette, mark-for-review and full solution review after submit.</span>
           </div>
-          <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 16 }} onClick={start} disabled={starting || finalCount < 1}>
+          <motion.button
+            className="btn btn-primary btn-lg"
+            style={{ width: '100%', marginTop: 16 }}
+            onClick={start}
+            disabled={starting || finalCount < 1}
+            whileTap={{ scale: 0.98 }}
+          >
             {starting ? 'Building your paper…' : `⚡ Start test — ${finalCount} Q`}
-          </button>
+          </motion.button>
         </div>
       </div>
     </main>

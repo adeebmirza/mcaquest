@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { EXAM } from '../data/syllabus.js'
 
 function diff() {
@@ -23,7 +24,18 @@ export default function Countdown() {
       <span className="cd-label">NIMCET 2027 · June 8</span>
       {cells.map(([v, u]) => (
         <div className="cd-cell" key={u}>
-          <div className="cd-num">{String(v).padStart(2, '0')}</div>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={v}
+              className="cd-num"
+              initial={{ y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -14, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {String(v).padStart(2, '0')}
+            </motion.span>
+          </AnimatePresence>
           <div className="cd-unit">{u}</div>
         </div>
       ))}

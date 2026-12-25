@@ -1,5 +1,6 @@
 import React from 'react'
 import { SUBJECTS, EXAM } from '../data/syllabus.js'
+import { Reveal } from '../motion.jsx'
 
 export default function SyllabusPage() {
   const topicCount = SUBJECTS.reduce((n, s) => n + s.chapters.reduce((m, c) => m + c.topics.length, 0), 0)
@@ -54,7 +55,7 @@ export default function SyllabusPage() {
       </section>
 
       {SUBJECTS.map((s, i) => (
-        <section key={s.id} className={`syl-subject hue-${s.color} rise d${Math.min(i + 1, 6)}`}>
+        <Reveal key={s.id} className={`syl-subject hue-${s.color}`} delay={Math.min(i * 0.06, 0.24)} y={26}>
           <div className="section-head">
             <h2 className="section-title">
               <span style={{ color: `var(--${s.color})`, marginRight: 10 }}>{s.icon}</span>{s.name}
@@ -71,7 +72,7 @@ export default function SyllabusPage() {
               </div>
             ))}
           </div>
-        </section>
+        </Reveal>
       ))}
 
       <section className="section" style={{ textAlign: 'center', padding: '20px 0 10px' }}>

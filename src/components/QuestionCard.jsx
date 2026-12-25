@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { getTopic } from '../data/syllabus.js'
+import { EASE } from '../motion.jsx'
 
 const KEYS = ['A', 'B', 'C', 'D']
 
@@ -24,7 +26,13 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
   }
 
   return (
-    <div className={`q-card ${hueClass}`}>
+    <motion.div
+      className={`q-card ${hueClass}`}
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-30px' }}
+      transition={{ duration: 0.55, ease: EASE }}
+    >
       <div className="q-head">
         <span className="q-num">Q{index != null ? index + 1 : ''}</span>
         {q.year && <span className="q-tag year">NIMCET {q.year}</span>}
@@ -47,11 +55,19 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
             if (i === q.answer) cls += ' correct'
             else if (i === sel) cls += ' wrong'
           } else if (i === sel) cls += ' selected'
+          const locked = mode === 'review' || (mode === 'browse' && revealed)
           return (
-            <button key={i} className={cls} onClick={() => click(i)} disabled={mode === 'review' || (mode === 'browse' && revealed)}>
+            <motion.button
+              key={i}
+              className={cls}
+              onClick={() => click(i)}
+              disabled={locked}
+              whileTap={locked ? undefined : { scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            >
               <span className="key">{KEYS[i]}</span>
               <span>{opt}</span>
-            </button>
+            </motion.button>
           )
         })}
       </div>
@@ -60,12 +76,23 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
           <button className="btn btn-ghost btn-sm" onClick={() => setRevealed(true)}>Show answer</button>
         </div>
       )}
-      {showOutcome && q.sol && (
-        <div className="q-sol"><strong>Solution · </strong>{q.sol}</div>
-      )}
+      <AnimatePresence initial={false}>
+        {showOutcome && q.sol && (
+          <motion.div
+            key="sol"
+            initial={{ height: 0, opacity: 0, marginTop: 0 }}
+            animate={{ height: 'auto', opacity: 1, marginTop: 14 }}
+            exit={{ height: 0, opacity: 0, marginTop: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div className="q-sol" style={{ marginTop: 0 }}><strong>Solution · </strong>{q.sol}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {mode === 'review' && sel == null && (
         <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>Not attempted · </strong>Correct answer is {KEYS[q.answer]}.</div>
       )}
-    </div>
+    </motion.div>
   )
 }

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
 import { PYQ_YEARS, SUBJECTS } from '../data/syllabus.js'
 import { PYQS, pyqsOfYear } from '../data/pyq.js'
 import QuestionCard from './QuestionCard.jsx'
@@ -32,10 +33,16 @@ export default function PYQPage({ initialYear }) {
 
       <div className="year-grid rise d3" style={{ marginTop: 26 }}>
         {PYQ_YEARS.map(y => (
-          <button key={y} className={`year-card ${y === year ? 'active' : ''}`} onClick={() => setYear(y)}>
+          <motion.button
+            key={y}
+            className={`year-card ${y === year ? 'active' : ''}`}
+            onClick={() => setYear(y)}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+          >
             <div className="year-num">{y}</div>
             <div className="year-count">{pyqsOfYear(y).length} questions</div>
-          </button>
+          </motion.button>
         ))}
       </div>
 

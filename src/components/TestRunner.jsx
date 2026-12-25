@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { session, toast } from '../session.js'
 import { analyze } from '../gen/index.js'
 import { saveAttempt } from '../store.js'
 import { getSubject, EXAM } from '../data/syllabus.js'
 import { navigate } from '../App.jsx'
+import { scrollToTop } from '../scroll.js'
 import QuestionCard from './QuestionCard.jsx'
 
 const fmtTime = s => {
@@ -56,7 +58,7 @@ export default function TestRunner() {
     const n = Math.max(0, Math.min(test.questions.length - 1, i))
     setIdx(n)
     setVisited(prev => prev.has(n) ? prev : new Set(prev).add(n))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    scrollToTop()
   }
 
   useEffect(() => {
@@ -161,12 +163,20 @@ export default function TestRunner() {
             <div className="panel-title">Question palette</div>
             <div className="palette" style={{ maxHeight: 'min(52vh, 460px)', overflowY: 'auto', paddingRight: 4 }}>
               {test.questions.map((_, i) => (
-                <button key={i} className={palCls(i)} onClick={() => jump(i)} aria-label={`Question ${i + 1}`}>{i + 1}</button>
+                <motion.button
+                  key={i}
+                  className={palCls(i)}
+                  onClick={() => jump(i)}
+                  aria-label={`Question ${i + 1}`}
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+                >{i + 1}</motion.button>
               ))}
             </div>
             <div className="pal-legend">
-              <span><i style={{ background: 'rgba(52,211,153,0.5)' }} /> Answered</span>
-              <span><i style={{ background: 'rgba(167,139,250,0.5)' }} /> Marked</span>
+              <span><i style={{ background: 'color-mix(in srgb, var(--green) 50%, transparent)' }} /> Answered</span>
+              <span><i style={{ background: 'color-mix(in srgb, var(--violet) 50%, transparent)' }} /> Marked</span>
               <span><i style={{ background: 'var(--surface)', border: '1px solid var(--line-strong)' }} /> Visited</span>
               <span><i style={{ background: 'var(--surface)', border: '1px solid var(--line)' }} /> Not visited</span>
             </div>
@@ -177,23 +187,39 @@ export default function TestRunner() {
         </aside>
       </div>
 
-      {confirming && (
-        <div className="modal-scrim" onClick={() => setConfirming(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h3>Submit this paper?</h3>
-            <p>Once submitted you'll see your score, section analysis and every worked solution. The timer keeps running until you confirm.</p>
-            <div className="modal-stats">
-              <div className="modal-stat"><div className="n" style={{ color: 'var(--green)' }}>{answeredCount}</div><div className="l">Answered</div></div>
-              <div className="modal-stat"><div className="n" style={{ color: 'var(--violet)' }}>{marked.size}</div><div className="l">Marked</div></div>
-              <div className="modal-stat"><div className="n" style={{ color: 'var(--muted)' }}>{unattempted}</div><div className="l">Unattempted</div></div>
-            </div>
-            <div className="modal-actions">
-              <button className="btn btn-ghost" onClick={() => setConfirming(false)}>Keep solving</button>
-              <button className="btn btn-primary" onClick={() => finish(false)}>Submit ✓</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {confirming && (
+          <motion.div
+            className="modal-scrim"
+            onClick={() => setConfirming(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <motion.div
+              className="modal"
+              onClick={e => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            >
+              <h3>Submit this paper?</h3>
+              <p>Once submitted you'll see your score, section analysis and every worked solution. The timer keeps running until you confirm.</p>
+              <div className="modal-stats">
+                <div className="modal-stat"><div className="n" style={{ color: 'var(--green)' }}>{answeredCount}</div><div className="l">Answered</div></div>
+                <div className="modal-stat"><div className="n" style={{ color: 'var(--violet)' }}>{marked.size}</div><div className="l">Marked</div></div>
+                <div className="modal-stat"><div className="n" style={{ color: 'var(--muted)' }}>{unattempted}</div><div className="l">Unattempted</div></div>
+              </div>
+              <div className="modal-actions">
+                <button className="btn btn-ghost" onClick={() => setConfirming(false)}>Keep solving</button>
+                <button className="btn btn-primary" onClick={() => finish(false)}>Submit ✓</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   )
 }
