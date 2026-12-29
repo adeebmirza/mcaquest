@@ -2,8 +2,10 @@ import React, { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useExam } from '../examContext.js'
 import { buildTest, topicCapacity } from '../gen/index.js'
+import { marksFor, questionMarks, testDuration } from '../testRules.js'
 import { session, toast } from '../session.js'
-import { navigate } from '../App.jsx'
+import { navigate } from '../router.js'
+import { TEXT } from '../constants/text.js'
 
 export default function TestSetup({ mode, id }) {
   const { id: examId, exam, href } = useExam()
@@ -18,28 +20,28 @@ export default function TestSetup({ mode, id }) {
       const t = exam.getTopic(id)
       if (!t) return null
       const c = topicCapacity(examId, id)
-      return { title: t.name, sub: `${t.chapter.name} · ${t.subject.name}`, hue: t.subject.color, max: cap(c), presets: [10, 20, 30, 50].filter(n => n <= c), def: Math.min(20, c), subjects: [t.subject] }
+      return { title: t.name, sub: TEXT.setup.topicSubtitle(t), hue: t.subject.color, max: cap(c), presets: [10, 20, 30, 50].filter(n => n <= c), def: Math.min(20, c), subjects: [t.subject] }
     }
     if (mode === 'chapter') {
       const c = exam.getChapter(id)
       if (!c) return null
       const q = c.topics.reduce((n, t) => n + topicCapacity(examId, t.id), 0)
-      return { title: c.name, sub: `${c.subject.name} · ${c.topics.length} topics`, hue: c.subject.color, max: cap(q), presets: [25, 50, 100].filter(n => n <= q), def: Math.min(25, q), subjects: [c.subject] }
+      return { title: c.name, sub: TEXT.setup.chapterSubtitle(c, c.topics.length), hue: c.subject.color, max: cap(q), presets: [25, 50, 100].filter(n => n <= q), def: Math.min(25, q), subjects: [c.subject] }
     }
     if (mode === 'subject') {
       const s = exam.getSubject(id)
       if (!s) return null
       const q = exam.topicsOfSubject(id).reduce((n, t) => n + topicCapacity(examId, t.id), 0)
-      return { title: `${s.name} Test`, sub: `${s.chapters.length} chapters · full subject drill`, hue: s.color, max: cap(q), presets: [25, 50, 100].filter(n => n <= q), def: Math.min(50, q), subjects: [s] }
+      return { title: TEXT.setup.subjectTitle(s.name), sub: TEXT.setup.subjectSubtitle(s.chapters.length), hue: s.color, max: cap(q), presets: [25, 50, 100].filter(n => n <= q), def: Math.min(50, q), subjects: [s] }
     }
     if (mode === 'full') {
-      return { title: `${exam.shortName} Full Mock Test`, sub: `The real paper — ${EXAM.totalQuestions} questions, ${EXAM.durationMin} minutes, ${EXAM.totalMarks} marks`, hue: 'amber', fixed: EXAM.totalQuestions, subjects: SUBJECTS }
+      return { title: TEXT.setup.fullTitle(exam.shortName), sub: TEXT.setup.fullSubtitle(EXAM.totalQuestions, EXAM.durationMin, EXAM.totalMarks), hue: 'amber', fixed: EXAM.totalQuestions, subjects: SUBJECTS }
     }
     if (mode === 'pyq') {
       const year = Number(id)
       const pool = exam.pyqsOfYear(year)
       if (!pool.length) return null
-      return { title: `${exam.shortName} ${year} — Previous Year Paper`, sub: `Full paper · ${pool.length} questions · ${EXAM.pyqDuration?.[year] ?? EXAM.durationMin} min`, hue: 'violet', year, pool, subjects: SUBJECTS }
+      return { title: TEXT.setup.pyqTitle(exam.shortName, year), sub: TEXT.setup.pyqSubtitle(pool.length), hue: 'violet', year, pool, subjects: SUBJECTS }
     }
     return null
   }, [exam, examId, mode, id])
@@ -51,38 +53,31 @@ export default function TestSetup({ mode, id }) {
     if (mode !== 'pyq' || !info?.pool) return {}
     const m = {}
     for (const p of info.pool) {
-      if (!m[p.subject]) {
-        const s = exam.getSubject(p.subject)
-        m[p.subject] = { marks: p.marks ?? s?.marks, neg: p.neg ?? s?.negative, q: 0 }
-      }
+      if (!m[p.subject]) m[p.subject] = { ...questionMarks(examId, p), q: 0 }
       m[p.subject].q++
     }
     return m
-  }, [mode, info, exam])
+  }, [mode, info, examId])
 
   if (!info) return (
     <main className="page container">
-      <div className="empty"><div className="big">∅</div>Unknown test target. <a href={href('/subjects')} style={{ color: 'var(--amber)' }}>Pick a subject</a> or <a href={href('/setup/full')} style={{ color: 'var(--amber)' }}>take a full mock</a>.</div>
+      <div className="empty"><div className="big">{TEXT.icons.empty}</div>{TEXT.setup.unknownTarget} <a href={href('/subjects')} style={{ color: 'var(--amber)' }}>{TEXT.setup.pickSubject}</a> {TEXT.setup.or} <a href={href('/setup/full')} style={{ color: 'var(--amber)' }}>{TEXT.setup.takeFullMock}</a></div>
     </main>
   )
 
-  const pyqCount = mode === 'pyq'
-    ? (pyqSubject === 'all' ? info.pool.length : info.pool.filter(p => p.subject === pyqSubject).length)
-    : 0
+  const pyqCount = mode === 'pyq' ? exam.pyqsOfYear(Number(id), pyqSubject).length : 0
   const finalCount = mode === 'full' ? EXAM.totalQuestions : mode === 'pyq' ? pyqCount : count
-  const durationMin = mode === 'full' ? EXAM.durationMin
-    : mode === 'pyq' ? (pyqSubject === 'all' ? (EXAM.pyqDuration?.[Number(id)] ?? EXAM.durationMin) : Math.max(10, Math.round(pyqCount * 1.5)))
-    : Math.max(mode === 'topic' ? 5 : mode === 'chapter' ? 8 : 10, Math.round(finalCount * 1.2))
+  const durationMin = testDuration(examId, { mode, year: Number(id), pyqSubject }, finalCount)
 
   const clamp = n => Math.max(5, Math.min(info.max ?? EXAM.totalQuestions, n))
 
   const start = () => {
-    if (finalCount < 1) { toast('No questions match this selection'); return }
+    if (finalCount < 1) { toast(TEXT.setup.noQuestions); return }
     setStarting(true)
     setTimeout(() => {
       const config = { exam: examId, mode, id, count: finalCount, negative, seed: Math.floor(Math.random() * 1e9), year: mode === 'pyq' ? Number(id) : undefined, pyqSubject: mode === 'pyq' ? pyqSubject : undefined }
       const test = buildTest(config)
-      if (!test.questions.length) { setStarting(false); toast('Could not build this test — try another target'); return }
+      if (!test.questions.length) { setStarting(false); toast(TEXT.setup.buildFailed); return }
       session.test = test
       session.config = config
       navigate('/test')
@@ -91,23 +86,23 @@ export default function TestSetup({ mode, id }) {
 
   return (
     <main className={`page container hue-${info.hue}`}>
-      <div className="crumbs rise"><a href={href('/')}>Home</a> <span>/</span> <span>Test setup</span></div>
+      <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <span>{TEXT.setup.title}</span></div>
       <h1 className="page-title rise d1">{info.title}</h1>
       <p className="page-sub rise d2">{info.sub}</p>
 
       <div className="setup-grid rise d3" style={{ marginTop: 28 }}>
         <div className="panel">
-          <div className="panel-title">Configure your attempt</div>
+          <div className="panel-title">{TEXT.setup.configure}</div>
 
           {mode !== 'full' && mode !== 'pyq' && (
             <>
               <div className="setup-row">
                 <div>
-                  <div className="setup-label">Questions</div>
-                  <div className="setup-hint">Up to {info.max} available for this target</div>
+                  <div className="setup-label">{TEXT.setup.questions}</div>
+                  <div className="setup-hint">{TEXT.setup.available(info.max)}</div>
                 </div>
                 <div className="stepper">
-                  <button onClick={() => setCount(c => clamp(c - 5))} aria-label="Fewer questions">−</button>
+                  <button onClick={() => setCount(c => clamp(c - 5))} aria-label={TEXT.setup.fewer}>{TEXT.icons.minus}</button>
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={count}
@@ -118,16 +113,16 @@ export default function TestSetup({ mode, id }) {
                       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     >{count}</motion.span>
                   </AnimatePresence>
-                  <button onClick={() => setCount(c => clamp(c + 5))} aria-label="More questions">＋</button>
+                  <button onClick={() => setCount(c => clamp(c + 5))} aria-label={TEXT.setup.more}>{TEXT.icons.plus}</button>
                 </div>
               </div>
               <div className="setup-row">
-                <div className="setup-label">Quick presets</div>
+                <div className="setup-label">{TEXT.setup.quickPresets}</div>
                 <div className="preset-row">
                   {info.presets.map(n => (
-                    <button key={n} className={`preset ${count === n ? 'active' : ''}`} onClick={() => setCount(n)}>{n} Q</button>
+                    <button key={n} className={`preset ${count === n ? 'active' : ''}`} onClick={() => setCount(n)}>{TEXT.common.questionShort(n)}</button>
                   ))}
-                  <button className={`preset ${count === info.max ? 'active' : ''}`} onClick={() => setCount(info.max)}>Max ({info.max})</button>
+                  <button className={`preset ${count === info.max ? 'active' : ''}`} onClick={() => setCount(info.max)}>{TEXT.setup.maximum(info.max)}</button>
                 </div>
               </div>
             </>
@@ -136,14 +131,14 @@ export default function TestSetup({ mode, id }) {
           {mode === 'pyq' && (
             <div className="setup-row">
               <div>
-                <div className="setup-label">Subject filter</div>
-                <div className="setup-hint">{pyqCount} questions in this selection</div>
+                <div className="setup-label">{TEXT.setup.subjectFilter}</div>
+                <div className="setup-hint">{TEXT.setup.subjectSelection(pyqCount)}</div>
               </div>
               <select className="select" value={pyqSubject} onChange={e => setPyqSubject(e.target.value)}>
-                <option value="all">Full paper ({info.pool.length} Q)</option>
+                <option value="all">{TEXT.setup.fullPaperOption(info.pool.length)}</option>
                 {SUBJECTS.map(s => {
                   const n = info.pool.filter(p => p.subject === s.id).length
-                  return n > 0 ? <option key={s.id} value={s.id}>{s.name} ({n} Q)</option> : null
+                  return n > 0 ? <option key={s.id} value={s.id}>{TEXT.setup.subjectOption(s.name, n)}</option> : null
                 })}
               </select>
             </div>
@@ -152,50 +147,50 @@ export default function TestSetup({ mode, id }) {
           {mode === 'full' && (
             <div className="setup-row">
               <div>
-                <div className="setup-label">Fixed exam format</div>
-                <div className="setup-hint">{EXAM.sections.map(sec => `${exam.getSubject(sec.subject).short} ${sec.q}`).join(' · ')}</div>
+                <div className="setup-label">{TEXT.setup.fixedFormat}</div>
+                <div className="setup-hint">{TEXT.setup.sectionSummary(EXAM.sections.map(section => ({ short: exam.getSubject(section.subject).short, q: section.q })))}</div>
               </div>
-              <span className="chip accent">{EXAM.totalQuestions} Q · {EXAM.totalMarks} marks</span>
+              <span className="chip accent">{TEXT.setup.formatSummary(EXAM.totalQuestions, EXAM.totalMarks)}</span>
             </div>
           )}
 
           <div className="setup-row">
             <div>
-              <div className="setup-label">Negative marking</div>
+              <div className="setup-label">{TEXT.setup.negativeMarking}</div>
               <div className="setup-hint">{EXAM.negativeRule}</div>
             </div>
-            <button className={`toggle ${negative ? 'on' : ''}`} role="switch" aria-checked={negative} aria-label="Negative marking" onClick={() => setNegative(n => !n)} />
+            <button className={`toggle ${negative ? 'on' : ''}`} role="switch" aria-checked={negative} aria-label={TEXT.setup.negativeMarking} onClick={() => setNegative(n => !n)} />
           </div>
 
           <div className="setup-row">
             <div>
-              <div className="setup-label">Time limit</div>
-              <div className="setup-hint">Auto-submits when the clock hits zero</div>
+              <div className="setup-label">{TEXT.setup.timeLimit}</div>
+              <div className="setup-hint">{TEXT.setup.autoSubmit}</div>
             </div>
-            <span className="chip accent" style={{ fontFamily: 'var(--font-mono)' }}>{durationMin} min</span>
+            <span className="chip accent" style={{ fontFamily: 'var(--font-mono)' }}>{TEXT.common.minutes(durationMin)}</span>
           </div>
         </div>
 
         <div className="panel">
-          <div className="panel-title">What you'll face</div>
+          <div className="panel-title">{TEXT.setup.whatYouFace}</div>
           <div style={{ display: 'grid', gap: 10 }}>
             {info.subjects.map(s => {
-              const mk = mode === 'pyq' ? (pyqMarks[s.id] ?? { marks: s.marks, neg: s.negative, q: 0 }) : { marks: s.marks, neg: s.negative, q: s.questions }
+              const mk = mode === 'pyq' ? (pyqMarks[s.id] ?? { ...marksFor(examId, s.id), q: 0 }) : { ...marksFor(examId, s.id), q: s.questions }
               return (
                 <div key={s.id} className={`hist-row hue-${s.color}`} style={{ marginBottom: 0 }}>
                   <span style={{ color: `var(--${s.color})`, fontSize: 18 }}>{s.icon}</span>
                   <div>
                     <div className="hist-title">{s.name}</div>
-                    <div className="hist-date">+{mk.marks} / −{negative ? mk.neg : 0} per question</div>
+                    <div className="hist-date">{TEXT.setup.marksPerQuestion(mk.marks, negative ? mk.neg : 0)}</div>
                   </div>
-                  {(mode === 'full' || mode === 'pyq') && <span className="hist-score">{mk.q} Q</span>}
+                  {(mode === 'full' || mode === 'pyq') && <span className="hist-score">{TEXT.common.questionShort(mk.q)}</span>}
                 </div>
               )
             })}
           </div>
           <div className="notice" style={{ marginBottom: 0 }}>
-            <span className="ico">⏱</span>
-            <span>{finalCount} questions · {durationMin} minutes. Question palette, mark-for-review and full solution review after submit.</span>
+            <span className="ico">{TEXT.icons.timer}</span>
+            <span>{TEXT.setup.paperNotice(finalCount, durationMin)}</span>
           </div>
           <motion.button
             className="btn btn-primary btn-lg"
@@ -204,7 +199,7 @@ export default function TestSetup({ mode, id }) {
             disabled={starting || finalCount < 1}
             whileTap={{ scale: 0.98 }}
           >
-            {starting ? 'Building your paper…' : `⚡ Start test — ${finalCount} Q`}
+            {starting ? TEXT.setup.building : TEXT.setup.start(finalCount)}
           </motion.button>
         </div>
       </div>

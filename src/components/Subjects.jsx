@@ -3,19 +3,19 @@ import { motion } from 'framer-motion'
 import { useExam } from '../examContext.js'
 import { topicCapacity } from '../gen/index.js'
 import { Stagger, useSpotlight, EASE } from '../motion.jsx'
+import { TEXT } from '../constants/text.js'
 
 export default function Subjects() {
   const { id: examId, exam, href } = useExam()
   const spotlight = useSpotlight()
-  const chapters = exam.SUBJECTS.reduce((n, s) => n + s.chapters.length, 0)
-  const topics = exam.SUBJECTS.reduce((n, s) => n + s.chapters.reduce((m, c) => m + c.topics.length, 0), 0)
+  const chapters = exam.chapterCount
+  const topics = exam.topicCount
   return (
     <main className="page container">
-      <div className="crumbs rise"><a href={href('/')}>Home</a> <span>/</span> <span>Subjects</span></div>
-      <h1 className="page-title rise d1">Subjects & Chapters</h1>
+      <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <span>{TEXT.common.subjects}</span></div>
+      <h1 className="page-title rise d1">{TEXT.subjects.title}</h1>
       <p className="page-sub rise d2">
-        The complete {exam.EXAM.name} syllabus — {exam.SUBJECTS.length} subjects, {chapters} chapters, {topics} topics. Open a subject to drill chapters
-        and topics, or jump straight into a timed test.
+        {TEXT.subjects.subtitle({ examName: exam.EXAM.name, subjects: exam.SUBJECTS.length, chapters, topics })}
       </p>
       <Stagger className="subject-grid" style={{ marginTop: 32 }}>
         {exam.SUBJECTS.map(s => {
@@ -34,9 +34,9 @@ export default function Subjects() {
               <h3>{s.name}</h3>
               <p className="blurb">{s.blurb}</p>
               <div className="subject-meta">
-                <span className="chip accent">{s.chapters.length} chapters · {ts.length} topics</span>
-                <span className="chip">{bank.toLocaleString('en-IN')} questions</span>
-                <span className="chip">{pyqs} PYQs</span>
+                <span className="chip accent">{TEXT.common.chapterTopicCount(s.chapters.length, ts.length)}</span>
+                <span className="chip">{TEXT.subjects.bankQuestions(bank.toLocaleString('en-IN'))}</span>
+                <span className="chip">{TEXT.common.pyqCount(pyqs)}</span>
               </div>
             </motion.a>
           )

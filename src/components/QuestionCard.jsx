@@ -2,8 +2,10 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useExam } from '../examContext.js'
 import { EASE } from '../motion.jsx'
+import { isCorrect } from '../testRules.js'
+import { TEXT } from '../constants/text.js'
 
-const KEYS = ['A', 'B', 'C', 'D', 'E']
+const KEYS = TEXT.question.optionKeys
 
 // mode: 'browse' (click reveals answer + solution) | 'test' (select only) | 'review' (locked, shows outcome)
 export default function QuestionCard({ q, index, mode = 'browse', selected, onSelect, hueClass = '' }) {
@@ -29,24 +31,24 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
   return (
     <motion.div
       className={`q-card ${hueClass}`}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-30px' }}
+      initial={mode === 'test' ? false : { opacity: 0, y: 16 }}
+      whileInView={mode === 'test' ? undefined : { opacity: 1, y: 0 }}
+      viewport={mode === 'test' ? undefined : { once: true, margin: '-30px' }}
       transition={{ duration: 0.55, ease: EASE }}
     >
       <div className="q-head">
-        <span className="q-num">Q{index != null ? index + 1 : ''}</span>
+        <span className="q-num">{TEXT.question.number(index)}</span>
         {q.year && <span className="q-tag year">{exam.shortName} {q.year}</span>}
-        {q.src === 'verified' && <span className="q-tag verified">✓ verified</span>}
-        {q.src === 'paper' && <span className="q-tag paper">full paper</span>}
-        {q.src === 'memory' && <span className="q-tag memory">memory-based</span>}
-        {q.dropped && <span className="q-tag dropped">dropped · marks to all</span>}
+        {q.src === 'verified' && <span className="q-tag verified">{TEXT.question.verified}</span>}
+        {q.src === 'paper' && <span className="q-tag paper">{TEXT.question.fullPaper}</span>}
+        {q.src === 'memory' && <span className="q-tag memory">{TEXT.question.memoryBased}</span>}
+        {q.dropped && <span className="q-tag dropped">{TEXT.question.dropped}</span>}
         {topic && <span className="q-tag">{topic.name}</span>}
         {q.difficulty && q.difficulty !== 'PYQ' && <span className={`q-tag diff-${q.difficulty}`}>{q.difficulty}</span>}
       </div>
       {q.img && (
         <div className="q-figure">
-          <img src={q.img} alt={`Question ${q.n ?? index + 1} figure`} loading="lazy" />
+          <img src={q.img} alt={TEXT.question.figureAlt(q.n ?? index + 1)} loading="lazy" />
         </div>
       )}
       {q.passage && (
@@ -60,7 +62,7 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
         {q.options.map((opt, i) => {
           let cls = 'q-opt'
           if (showOutcome) {
-            if (i === q.answer) cls += ' correct'
+            if (isCorrect(q, i)) cls += ' correct'
             else if (i === sel) cls += ' wrong'
           } else if (i === sel) cls += ' selected'
           const locked = mode === 'review' || (mode === 'browse' && revealed)
@@ -81,7 +83,7 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
       </div>
       {mode === 'browse' && !revealed && (
         <div className="q-actions">
-          <button className="btn btn-ghost btn-sm" onClick={() => setRevealed(true)}>Show answer</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setRevealed(true)}>{TEXT.question.showAnswer}</button>
         </div>
       )}
       <AnimatePresence initial={false}>
@@ -94,18 +96,18 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
             transition={{ duration: 0.45, ease: EASE }}
             style={{ overflow: 'hidden' }}
           >
-            <div className="q-sol" style={{ marginTop: 0 }}><strong>Solution · </strong>{q.sol}</div>
+            <div className="q-sol" style={{ marginTop: 0 }}><strong>{TEXT.question.solution}</strong>{q.sol}</div>
           </motion.div>
         )}
       </AnimatePresence>
       {showOutcome && q.dropped && (
-        <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>Dropped · </strong>This question was officially dropped by the exam body; full marks were awarded to all candidates. Any option you pick scores here.</div>
+        <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>{TEXT.question.droppedLabel}</strong>{TEXT.question.droppedExplanation}</div>
       )}
       {showOutcome && q.flag && (
-        <div className="q-flag"><strong>Source note · </strong>{q.flag}</div>
+        <div className="q-flag"><strong>{TEXT.question.sourceNote}</strong>{q.flag}</div>
       )}
       {mode === 'review' && sel == null && !q.dropped && (
-        <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>Not attempted · </strong>Correct answer is {KEYS[q.answer]}.</div>
+        <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>{TEXT.question.notAttempted}</strong>{TEXT.question.correctAnswer(KEYS[q.answer])}</div>
       )}
     </motion.div>
   )

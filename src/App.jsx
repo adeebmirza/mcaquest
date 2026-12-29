@@ -3,9 +3,11 @@ import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import { session } from './session.js'
 import { Glider, Magnetic, EASE } from './motion.jsx'
 import { ExamContext } from './examContext.js'
-import { getExam } from './data/exams.js'
+import { EXAMS, getExam } from './data/exams.js'
+import { makeHref, parseHash } from './router.js'
 import { initSmoothScroll, destroySmoothScroll, scrollToTop } from './scroll.js'
 import { currentTheme, toggleTheme } from './theme.js'
+import { TEXT } from './constants/text.js'
 import Hub from './components/Hub.jsx'
 import Home from './components/Home.jsx'
 import Subjects from './components/Subjects.jsx'
@@ -17,31 +19,12 @@ import TestSetup from './components/TestSetup.jsx'
 import TestRunner from './components/TestRunner.jsx'
 import Results from './components/Results.jsx'
 
-export const navigate = path => { location.hash = path }
-
-function parseHash() {
-  const h = location.hash.replace(/^#/, '') || '/'
-  const [path, qs] = h.split('?')
-  let parts = path.split('/').filter(Boolean)
-  let examId = 'nimcet'
-  let prefixed = false
-  if (parts[0] === 'cuet' || parts[0] === 'nimcet' || parts[0] === 'jmi') {
-    examId = parts[0]
-    parts = parts.slice(1)
-    prefixed = true
-  }
-  return { examId, prefixed, parts, query: new URLSearchParams(qs || ''), path }
-}
-
-const makeHref = examId => path => {
-  if (examId === 'nimcet') return path === '/' ? '#/nimcet' : `#${path}`
-  return `#/${examId}${path === '/' ? '' : path}`
-}
+const EXAM_LIST = Object.values(EXAMS)
 
 const NAV = [
-  { path: '/subjects', label: 'Subjects', key: 'subjects' },
-  { path: '/pyq', label: 'PYQs', key: 'pyq' },
-  { path: '/syllabus', label: 'Syllabus', key: 'syllabus' }
+  { path: '/subjects', label: TEXT.common.subjects, key: 'subjects' },
+  { path: '/pyq', label: TEXT.common.pyqs, key: 'pyq' },
+  { path: '/syllabus', label: TEXT.common.syllabus, key: 'syllabus' }
 ]
 
 export default function App() {
@@ -94,21 +77,23 @@ export default function App() {
   else page = <Home />
 
   const inTest = key === 'test' && session.test
+  const themeLabel = TEXT.navigation.switchTheme(theme)
 
   return (
     <MotionConfig reducedMotion="user">
       <ExamContext.Provider value={ctx}>
         <div className="bg-scene" />
         <div className="bg-grid" />
+        {!inTest && (
         <nav className="nav">
           <div className="nav-inner">
             <a className="brand" href="#/">
-              <span className="brand-mark">M</span>
-              MCA<em>Forge</em>
+              <span className="brand-mark">{TEXT.brand.mark}</span>
+              {TEXT.brand.name}<em>{TEXT.brand.accent}</em>
             </a>
-            <button className="nav-burger" onClick={() => setMenuOpen(o => !o)} aria-label="Menu">☰</button>
+            <button className="nav-burger" onClick={() => setMenuOpen(o => !o)} aria-label={TEXT.navigation.menu}>{TEXT.icons.menu}</button>
             <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
-              {!isHub && NAV.map(n => {
+              {!inTest && !isHub && NAV.map(n => {
                 const active = key === n.key || (n.key === 'subjects' && (key === 'subject' || key === 'topic'))
                 return (
                   <a key={n.path} href={href(n.path)} className={`nav-link ${active ? 'active' : ''}`}>
@@ -117,20 +102,20 @@ export default function App() {
                   </a>
                 )
               })}
-              {!inTest && !isHub && <Magnetic strength={0.2}><a href={href('/setup/full')} className="nav-cta">⚡ Full Mock Test</a></Magnetic>}
+              {!inTest && !isHub && <Magnetic strength={0.2}><a href={href('/setup/full')} className="nav-cta">{TEXT.navigation.fullMock}</a></Magnetic>}
               {!inTest && (
-                <div className="exam-switch" aria-label="Choose exam">
-                  <a href="#/nimcet" className={`exam-pill ${!isHub && ctxExamId === 'nimcet' ? 'active' : ''}`}>NIMCET</a>
-                  <a href="#/cuet" className={`exam-pill ${!isHub && ctxExamId === 'cuet' ? 'active' : ''}`}>CUET PG</a>
-                  <a href="#/jmi" className={`exam-pill ${!isHub && ctxExamId === 'jmi' ? 'active' : ''}`}>JMI MCA</a>
+                <div className="exam-switch" aria-label={TEXT.navigation.chooseExam}>
+                  {EXAM_LIST.map(exam => (
+                    <a key={exam.id} href={makeHref(exam.id)('/')} className={`exam-pill ${!isHub && ctxExamId === exam.id ? 'active' : ''}`}>{exam.shortName}</a>
+                  ))}
                 </div>
               )}
             </div>
             <button
               className="theme-toggle"
               onClick={() => setTheme(toggleTheme())}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              aria-label={themeLabel}
+              title={themeLabel}
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -139,11 +124,12 @@ export default function App() {
                   animate={{ rotate: 0, opacity: 1, scale: 1 }}
                   exit={{ rotate: 90, opacity: 0, scale: 0.5 }}
                   transition={{ duration: 0.25, ease: EASE }}
-                >{theme === 'dark' ? '☀︎' : '☾'}</motion.span>
+                >{theme === 'dark' ? TEXT.icons.sun : TEXT.icons.moon}</motion.span>
               </AnimatePresence>
             </button>
           </div>
         </nav>
+        )}
         <AnimatePresence mode="wait">
           <motion.div
             key={route.path}
@@ -157,14 +143,12 @@ export default function App() {
               <footer className="footer">
                 <div className="container footer-inner">
                   <div>
-                    <strong style={{ color: 'var(--text)' }}>MCA Forge</strong> — built for NIMCET, CUET PG & JMI MCA 2027 aspirants.
-                    <div style={{ marginTop: 4 }}>Full PYQ papers: CUET PG verified against NTA official keys; NIMCET and JMI MCA transcribed from published papers with independently worked solutions. Not affiliated with the NITs, NTA or Jamia Millia Islamia.</div>
+                    <strong style={{ color: 'var(--text)' }}>{TEXT.brand.full}</strong> {TEXT.footer.tagline}
+                    <div style={{ marginTop: 4 }}>{TEXT.footer.disclaimer}</div>
                   </div>
                   <div style={{ display: 'flex', gap: 18 }}>
-                    <a href="#/nimcet">NIMCET</a>
-                    <a href="#/cuet">CUET PG</a>
-                    <a href="#/jmi">JMI MCA</a>
-                    <a href={href('/setup/full')}>Mock Test</a>
+                    {EXAM_LIST.map(exam => <a key={exam.id} href={makeHref(exam.id)('/')}>{exam.shortName}</a>)}
+                    <a href={href('/setup/full')}>{TEXT.common.mockTest}</a>
                   </div>
                 </div>
               </footer>
@@ -181,7 +165,7 @@ export default function App() {
               exit={{ opacity: 0, y: 10 }}
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             >
-              <span className="tick">✓</span> {toastMsg}
+              <span className="tick">{TEXT.icons.check}</span> {toastMsg}
             </motion.div>
           )}
         </AnimatePresence>

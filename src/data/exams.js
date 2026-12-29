@@ -7,6 +7,7 @@ import { JMI_SUBJECTS, JMI_EXAM, JMI_PYQ_YEARS } from './jmiSyllabus.js'
 import { JMI_PYQS } from './jmiPyq.js'
 
 function makeBundle(id, SUBJECTS, EXAM, PYQS, PYQ_YEARS) {
+  const subjectIndex = Object.fromEntries(SUBJECTS.map(s => [s.id, s]))
   const topicIndex = {}
   const chapterIndex = {}
   for (const s of SUBJECTS) {
@@ -15,7 +16,7 @@ function makeBundle(id, SUBJECTS, EXAM, PYQS, PYQ_YEARS) {
       for (const t of c.topics) topicIndex[t.id] = { ...t, chapter: c, subject: s }
     }
   }
-  const getSubject = sid => SUBJECTS.find(s => s.id === sid)
+  const getSubject = sid => subjectIndex[sid]
   const getTopic = tid => topicIndex[tid]
   const getChapter = cid => chapterIndex[cid]
   const allTopics = () => Object.values(topicIndex)
@@ -24,14 +25,18 @@ function makeBundle(id, SUBJECTS, EXAM, PYQS, PYQ_YEARS) {
     id,
     shortName: EXAM.shortName,
     EXAM, SUBJECTS, PYQS, PYQ_YEARS, yearsLabel,
+    chapterCount: Object.keys(chapterIndex).length,
+    topicCount: Object.keys(topicIndex).length,
     getSubject, getTopic, getChapter, allTopics,
     topicsOfSubject: sid => allTopics().filter(t => t.subject.id === sid),
     topicsOfChapter: cid => (chapterIndex[cid]?.topics || []).map(t => topicIndex[t.id]),
-    pyqsOfYear: y => PYQS.filter(p => p.year === y),
+    pyqsOfYear: (year, subject = 'all') => PYQS.filter(p => p.year === Number(year) && (subject === 'all' || p.subject === subject)),
     pyqsOfTopic: t => PYQS.filter(p => p.topic === t),
     pyqsOfSubject: s => PYQS.filter(p => p.subject === s)
   }
 }
+
+export const DEFAULT_EXAM = 'nimcet'
 
 export const EXAMS = {
   nimcet: makeBundle('nimcet', SUBJECTS, EXAM, PYQS, PYQ_YEARS),
@@ -39,4 +44,4 @@ export const EXAMS = {
   jmi: makeBundle('jmi', JMI_SUBJECTS, JMI_EXAM, JMI_PYQS, JMI_PYQ_YEARS)
 }
 
-export const getExam = id => EXAMS[id] || EXAMS.nimcet
+export const getExam = id => EXAMS[id] || EXAMS[DEFAULT_EXAM]

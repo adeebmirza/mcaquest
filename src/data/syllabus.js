@@ -227,19 +227,3 @@ export const EXAM = {
 }
 
 export const PYQ_YEARS = [2026, 2025, 2024, 2023, 2022]
-
-const topicIndex = {}
-const chapterIndex = {}
-for (const s of SUBJECTS) {
-  for (const c of s.chapters) {
-    chapterIndex[c.id] = { ...c, subject: s }
-    for (const t of c.topics) topicIndex[t.id] = { ...t, chapter: c, subject: s }
-  }
-}
-
-export const getSubject = id => SUBJECTS.find(s => s.id === id)
-export const getTopic = id => topicIndex[id]
-export const getChapter = id => chapterIndex[id]
-export const allTopics = () => Object.values(topicIndex)
-export const topicsOfSubject = sid => allTopics().filter(t => t.subject.id === sid)
-export const topicsOfChapter = cid => (chapterIndex[cid]?.topics || []).map(t => topicIndex[t.id])

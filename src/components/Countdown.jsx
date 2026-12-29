@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useExam } from '../examContext.js'
+import { TEXT } from '../constants/text.js'
 
 export default function Countdown() {
   const { exam } = useExam()
@@ -21,10 +22,10 @@ export default function Countdown() {
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target])
-  const cells = [[t.days, 'days'], [t.hours, 'hours'], [t.mins, 'mins'], [t.secs, 'secs']]
+  const cells = TEXT.countdown.units.map(({ key, label }) => [t[key], label])
   return (
     <div className="countdown">
-      <span className="cd-label">{exam.shortName} · {exam.EXAM.dateLabel}</span>
+      <span className="cd-label">{TEXT.countdown.label(exam.shortName, exam.EXAM.dateLabel)}</span>
       {cells.map(([v, u]) => (
         <div className="cd-cell" key={u}>
           <AnimatePresence mode="popLayout" initial={false}>

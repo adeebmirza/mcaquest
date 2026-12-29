@@ -1,12 +1,15 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { session, toast } from '../session.js'
-import { buildTest, marksFor } from '../gen/index.js'
+import { buildTest } from '../gen/index.js'
+import { questionOutcome } from '../testRules.js'
+import { formatDate } from '../format.js'
 import { useExam } from '../examContext.js'
 import { getHistory, clearHistory } from '../store.js'
-import { navigate } from '../App.jsx'
+import { navigate } from '../router.js'
 import QuestionCard from './QuestionCard.jsx'
 import { Counter, Glider, Reveal, EASE } from '../motion.jsx'
+import { TEXT } from '../constants/text.js'
 
 const R = 96
 const CIRC = 2 * Math.PI * R
@@ -20,17 +23,17 @@ export default function Results() {
 
   const pct = analysis.maxScore ? Math.max(0, analysis.score) / analysis.maxScore : 0
 
-  const verdict = pct >= 0.75 ? ['Outstanding — rank territory.', 'var(--green)']
-    : pct >= 0.55 ? ['Strong attempt. Sharpen the weak sections.', 'var(--amber)']
-    : pct >= 0.35 ? ['A base to build on. Drill the red topics.', 'var(--cyan)']
-    : ['Early days. Consistency beats intensity.', 'var(--rose)']
+  const verdict = pct >= 0.75 ? [TEXT.results.verdicts.outstanding, 'var(--green)']
+    : pct >= 0.55 ? [TEXT.results.verdicts.strong, 'var(--amber)']
+    : pct >= 0.35 ? [TEXT.results.verdicts.base, 'var(--cyan)']
+    : [TEXT.results.verdicts.early, 'var(--rose)']
 
-  const outcome = i => answers[i] == null ? 'skipped' : answers[i] === test.questions[i].answer ? 'correct' : 'wrong'
+  const outcome = i => questionOutcome(test.questions[i], answers[i])
   const counts = { all: test.questions.length, correct: analysis.correct, wrong: analysis.wrong, skipped: analysis.skipped }
   const reviewIdx = test.questions.map((_, i) => i).filter(i => filter === 'all' || outcome(i) === filter)
 
   const retake = () => {
-    const cfg = { exam: examId, ...(config || { mode: test.mode, count: test.questions.length }), seed: Math.floor(Math.random() * 1e9), negative: test.negative }
+    const cfg = { ...config, exam: examId, seed: Math.floor(Math.random() * 1e9), negative: test.negative }
     const fresh = buildTest(cfg)
     session.test = fresh
     session.config = cfg
@@ -42,15 +45,15 @@ export default function Results() {
     clearHistory(examId)
     setHistory([])
     setConfirmClear(false)
-    toast('History cleared')
+    toast(TEXT.results.historyCleared)
   }
 
   return (
     <main className="page container">
-      <div className="crumbs rise"><a href="#/">Home</a> <span>/</span> <span>Results</span></div>
+      <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <span>{TEXT.results.breadcrumb}</span></div>
       <h1 className="page-title rise d1">{test.title}</h1>
       <p className="page-sub rise d2">
-        Attempted {analysis.attempted} of {test.questions.length} · {test.negative ? `real ${exam.shortName} negative marking applied` : 'practice mode — no negative marking'}
+        {TEXT.results.subtitle(analysis.attempted, test.questions.length, test.negative ? TEXT.results.realMarking(exam.shortName) : TEXT.results.practiceMarking)}
       </p>
 
       <div className="panel rise d3" style={{ marginTop: 26 }}>
@@ -59,9 +62,9 @@ export default function Results() {
             <svg width="220" height="220" viewBox="0 0 220 220">
               <defs>
                 <linearGradient id="dialGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ffd97a" />
-                  <stop offset="55%" stopColor="#f2b23e" />
-                  <stop offset="100%" stopColor="#fb7185" />
+                  <stop offset="0%" stopColor="var(--violet)" />
+                  <stop offset="55%" stopColor="var(--violet-deep)" />
+                  <stop offset="100%" stopColor="var(--rose)" />
                 </linearGradient>
               </defs>
               <circle className="track" cx="110" cy="110" r={R} fill="none" strokeWidth="12" />
@@ -75,7 +78,7 @@ export default function Results() {
             </svg>
             <div className="dial-center">
               <div className="dial-score"><Counter to={analysis.score} duration={1.5} /></div>
-              <div className="dial-max">of {analysis.maxScore} marks</div>
+              <div className="dial-max">{TEXT.results.maximumMarks(analysis.maxScore)}</div>
             </div>
           </div>
           <div>
@@ -86,25 +89,25 @@ export default function Results() {
               transition={{ duration: 0.6, ease: EASE, delay: 0.35 }}
             >{verdict[0]}</motion.h2>
             <div className="result-stats">
-              <div className="rs-cell rs-correct"><div className="rs-num"><Counter to={analysis.correct} /></div><div className="rs-label">Correct</div></div>
-              <div className="rs-cell rs-wrong"><div className="rs-num"><Counter to={analysis.wrong} /></div><div className="rs-label">Wrong</div></div>
-              <div className="rs-cell rs-skip"><div className="rs-num"><Counter to={analysis.skipped} /></div><div className="rs-label">Skipped</div></div>
-              <div className="rs-cell rs-acc"><div className="rs-num"><Counter to={analysis.accuracy} format={v => `${v}%`} /></div><div className="rs-label">Accuracy</div></div>
+              <div className="rs-cell rs-correct"><div className="rs-num"><Counter to={analysis.correct} /></div><div className="rs-label">{TEXT.results.correct}</div></div>
+              <div className="rs-cell rs-wrong"><div className="rs-num"><Counter to={analysis.wrong} /></div><div className="rs-label">{TEXT.results.wrong}</div></div>
+              <div className="rs-cell rs-skip"><div className="rs-num"><Counter to={analysis.skipped} /></div><div className="rs-label">{TEXT.results.skipped}</div></div>
+              <div className="rs-cell rs-acc"><div className="rs-num"><Counter to={analysis.accuracy} format={v => `${v}%`} /></div><div className="rs-label">{TEXT.results.accuracy}</div></div>
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
-              <button className="btn btn-primary" onClick={retake}>↻ Retake with fresh questions</button>
-              <a href={href('/subjects')} className="btn btn-ghost">Drill another topic</a>
-              {test.mode !== 'full' && <a href={href('/setup/full')} className="btn btn-ghost">⚡ Full mock</a>}
+              <button className="btn btn-primary" onClick={retake}>{TEXT.results.retake}</button>
+              <a href={href('/subjects')} className="btn btn-ghost">{TEXT.results.drillAnother}</a>
+              {test.mode !== 'full' && <a href={href('/setup/full')} className="btn btn-ghost">{TEXT.results.fullMock}</a>}
             </div>
           </div>
         </div>
 
         {analysis.sections.length > 1 && (
           <div className="sec-analysis">
-            <div className="panel-title">Section analysis</div>
+            <div className="panel-title">{TEXT.results.sectionAnalysis}</div>
             {analysis.sections.map((sec, si) => {
               const s = exam.getSubject(sec.subject)
-              const max = sec.total * marksFor(examId, sec.subject).marks
+              const max = sec.maxScore
               return (
                 <div key={sec.subject} className="sec-row" style={{ '--accent': `var(--${s.color})` }}>
                   <div className="sec-name"><i /> {s.icon} {s.short}</div>
@@ -117,9 +120,9 @@ export default function Results() {
               )
             })}
             <div className="pal-legend" style={{ gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 18 }}>
-              <span><i style={{ background: 'var(--green)' }} /> correct</span>
-              <span><i style={{ background: 'var(--red)' }} /> wrong</span>
-              <span><i style={{ background: 'var(--wash-4)' }} /> skipped</span>
+              <span><i style={{ background: 'var(--green)' }} /> {TEXT.results.legend.correct}</span>
+              <span><i style={{ background: 'var(--red)' }} /> {TEXT.results.legend.wrong}</span>
+              <span><i style={{ background: 'var(--wash-4)' }} /> {TEXT.results.legend.skipped}</span>
             </div>
           </div>
         )}
@@ -127,20 +130,20 @@ export default function Results() {
 
       <section className="section">
         <Reveal className="section-head">
-          <h2 className="section-title">Solution review</h2>
-          <span className="section-sub">Every question, locked with the correct answer and worked solution</span>
+          <h2 className="section-title">{TEXT.results.reviewTitle}</h2>
+          <span className="section-sub">{TEXT.results.reviewSubtitle}</span>
         </Reveal>
         <div className="tabs">
-          {['all', 'correct', 'wrong', 'skipped'].map(f => (
+          {Object.keys(TEXT.results.filters).map(f => (
             <button key={f} className={`tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
               {filter === f && <Glider id="result-filter" />}
-              <span className="tab-label">{f[0].toUpperCase() + f.slice(1)} ({counts[f]})</span>
+              <span className="tab-label">{TEXT.results.filterCount(TEXT.results.filters[f], counts[f])}</span>
             </button>
           ))}
         </div>
         <div style={{ marginTop: 18 }}>
           {reviewIdx.length === 0 ? (
-            <div className="empty"><div className="big">✓</div>Nothing in this bucket.</div>
+            <div className="empty"><div className="big">{TEXT.icons.check}</div>{TEXT.results.empty}</div>
           ) : (
             reviewIdx.map(i => (
               <QuestionCard
@@ -159,16 +162,16 @@ export default function Results() {
       {history.length > 0 && (
         <section className="section">
           <Reveal className="section-head">
-            <h2 className="section-title">Attempt history</h2>
+            <h2 className="section-title">{TEXT.results.historyTitle}</h2>
             <button className="btn btn-ghost btn-sm" onClick={doClear} style={confirmClear ? { borderColor: 'var(--red)', color: 'var(--red)' } : undefined}>
-              {confirmClear ? 'Click again to confirm clear' : 'Clear history'}
+              {confirmClear ? TEXT.results.confirmClear : TEXT.results.clearHistory}
             </button>
           </Reveal>
           {history.slice(0, 10).map((h, i) => (
             <Reveal className="hist-row" key={`${h.date}-${i}`} delay={i * 0.04}>
               <div>
                 <div className="hist-title">{h.title}</div>
-                <div className="hist-date">{new Date(h.date).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {h.accuracy}% accuracy</div>
+                <div className="hist-date">{TEXT.results.historyMeta(formatDate(h.date, true), h.accuracy)}</div>
               </div>
               <div className="hist-score">{h.score} / {h.maxScore}</div>
             </Reveal>

@@ -9,17 +9,12 @@ import { CUET_OS_GENS, CUET_OS_BANK } from './cuetOS.js'
 import { CUET_DIGITAL_GENS, CUET_DIGITAL_BANK } from './cuetDigital.js'
 import { JMI_GENS as JMI_EXTRA_GENS, JMI_BANK } from './jmi.js'
 import { COMPUTER_BANK } from '../data/computerBank.js'
-import { getExam } from '../data/exams.js'
+import { DEFAULT_EXAM, getExam } from '../data/exams.js'
+import { testDuration } from '../testRules.js'
 import { mulberry32, sampleUnique, shuffle, qKey, pick, mcq } from './utils.js'
+import { TEXT } from '../constants/text.js'
 
-const shuffleOpts = (rng, q, correct, wrongs, sol) => {
-  const pool = []
-  for (const w of wrongs) if (w !== correct && !pool.includes(w)) pool.push(w)
-  const options = shuffle(rng, [correct, ...pool.slice(0, 3)])
-  return { q, options, answer: options.indexOf(correct), sol, difficulty: 'Medium' }
-}
-
-const mapBank = (rng, rows) => rows.map(([q, a, w1, w2, w3, sol]) => shuffleOpts(rng, q, a, [w1, w2, w3], sol))
+const mapBank = (rng, rows) => rows.map(([q, a, w1, w2, w3, sol]) => mcq(rng, q, a, [w1, w2, w3], sol))
 
 function buildCurated(examId, seed) {
   const rng = mulberry32(seed)
@@ -90,8 +85,8 @@ JMI_GENS['spelling'] = crossWrongGen(CURATED.jmi['spelling'], false)
 
 const GENS = { nimcet: NIMCET_GENS, cuet: CUET_GENS, jmi: JMI_GENS }
 
-export const hasGenerator = (examId, id) => Boolean(GENS[examId]?.[id])
-export const curatedPool = (examId, id) => CURATED[examId]?.[id] || []
+const hasGenerator = (examId, id) => Boolean(GENS[examId]?.[id])
+const curatedPool = (examId, id) => CURATED[examId]?.[id] || []
 
 const capCache = {}
 export function topicCapacity(examId, id) {
@@ -101,6 +96,11 @@ export function topicCapacity(examId, id) {
   if (!GENS[examId]?.[id]) return (capCache[key] = pool)
   const probe = sampleUnique(GENS[examId][id], mulberry32(987654), 400, 3000).length
   return (capCache[key] = probe + pool)
+}
+
+export function topicCapacityLabel(examId, id) {
+  const capacity = topicCapacity(examId, id)
+  return hasGenerator(examId, id) && capacity >= 400 ? TEXT.common.highCapacity : `${capacity}`
 }
 
 export function getTopicQuestions(examId, topicId, n, seed = Date.now() % 100000) {
@@ -149,102 +149,46 @@ function spreadAcross(examId, topics, count, seed) {
 
 // config: { exam, mode: 'topic'|'chapter'|'subject'|'full'|'pyq', id, count, seed, year, pyqSubject }
 export function buildTest(config) {
-  const examId = config.exam || 'nimcet'
+  const examId = config.exam || DEFAULT_EXAM
   const bundle = getExam(examId)
   const seed = config.seed ?? Math.floor(Math.random() * 1e9)
   let questions = []
   let title = ''
-  let durationMin = 0
   if (config.mode === 'topic') {
     const t = bundle.getTopic(config.id)
     questions = getTopicQuestions(examId, config.id, config.count, seed)
-    title = t ? t.name : 'Topic Practice'
-    durationMin = Math.max(5, Math.round(questions.length * 1.2))
+    title = t ? t.name : TEXT.testTitles.topicFallback
   } else if (config.mode === 'chapter') {
     const topics = bundle.topicsOfChapter(config.id)
     questions = spreadAcross(examId, topics, config.count, seed)
-    title = topics[0]?.chapter.name || 'Chapter Practice'
-    durationMin = Math.max(8, Math.round(questions.length * 1.2))
+    title = topics[0]?.chapter.name || TEXT.testTitles.chapterFallback
   } else if (config.mode === 'subject') {
     const topics = bundle.topicsOfSubject(config.id)
     questions = spreadAcross(examId, topics, config.count, seed)
-    title = `${bundle.getSubject(config.id)?.name || 'Subject'} Test`
-    durationMin = Math.max(10, Math.round(questions.length * 1.2))
+    title = TEXT.setup.subjectTitle(bundle.getSubject(config.id)?.name || TEXT.testTitles.subjectFallback)
   } else if (config.mode === 'full') {
-    title = `${bundle.shortName} Full Mock Test`
-    durationMin = bundle.EXAM.durationMin
+    title = TEXT.setup.fullTitle(bundle.shortName)
     for (const sec of bundle.EXAM.sections) {
       const topics = bundle.topicsOfSubject(sec.subject)
       questions.push(...spreadAcross(examId, topics, sec.q, seed + sec.q))
     }
   } else if (config.mode === 'pyq') {
     const yr = Number(config.year)
-    let pool = bundle.PYQS.filter(p => p.year === yr)
-    if (config.pyqSubject && config.pyqSubject !== 'all') pool = pool.filter(p => p.subject === config.pyqSubject)
+    const pool = bundle.pyqsOfYear(yr, config.pyqSubject)
     questions = shuffle(mulberry32(seed), pool).map(p => ({
-      q: p.q, options: p.options, answer: p.answer, sol: p.sol, difficulty: 'PYQ',
-      topic: p.topic, subject: p.subject, topicName: bundle.getTopic(p.topic)?.name, year: p.year, src: p.src,
-      n: p.n, qid: p.qid, marks: p.marks, neg: p.neg, dropped: p.dropped, img: p.img, figure: p.figure
+      ...p,
+      difficulty: 'PYQ',
+      topicName: bundle.getTopic(p.topic)?.name
     }))
-    title = `${bundle.shortName} ${yr} — Previous Year Paper`
-    const fullPaper = !config.pyqSubject || config.pyqSubject === 'all'
-    durationMin = fullPaper
-      ? (bundle.EXAM.pyqDuration?.[yr] ?? bundle.EXAM.durationMin)
-      : Math.max(10, Math.round(questions.length * 1.5))
+    title = TEXT.setup.pyqTitle(bundle.shortName, yr)
   }
   return {
     exam: examId,
     title,
     mode: config.mode,
-    durationMin,
+    durationMin: testDuration(examId, config, questions.length),
     negative: config.negative !== false,
     questions: questions.map((q, i) => ({ ...q, id: i }))
-  }
-}
-
-export const marksFor = (examId, subjectId) => {
-  const s = getExam(examId).getSubject(subjectId)
-  return { marks: s?.marks ?? 4, neg: s?.negative ?? 1 }
-}
-
-// Per-question marks/neg override (e.g. NIMCET 2022 used the older 960-mark scheme).
-const qMarks = (examId, q) => {
-  const base = marksFor(examId, q.subject)
-  return { marks: q.marks ?? base.marks, neg: q.neg ?? base.neg }
-}
-
-// Tolerate identical options printed twice in a source paper (accept either).
-const isCorrect = (q, sel) => sel != null && (sel === q.answer ||
-  (q.options && q.options[sel] != null && q.options[sel] === q.options[q.answer]))
-
-export function scoreQuestion(q, selected, negative, examId = 'nimcet') {
-  if (selected == null) return 0
-  const { marks, neg } = qMarks(examId, q)
-  if (q.dropped || isCorrect(q, selected)) return marks
-  return negative ? -neg : 0
-}
-
-export function analyze(test, answers) {
-  const examId = test.exam || 'nimcet'
-  const sections = {}
-  let score = 0, correct = 0, wrong = 0, skipped = 0
-  test.questions.forEach((q, i) => {
-    const sel = answers[i]
-    const sec = (sections[q.subject] ||= { subject: q.subject, total: 0, correct: 0, wrong: 0, skipped: 0, score: 0 })
-    sec.total++
-    if (sel == null) { skipped++; sec.skipped++ }
-    else if (q.dropped || isCorrect(q, sel)) { correct++; sec.correct++; const m = qMarks(examId, q).marks; score += m; sec.score += m }
-    else {
-      wrong++; sec.wrong++
-      if (test.negative) { const n = qMarks(examId, q).neg; score -= n; sec.score -= n }
-    }
-  })
-  const attempted = correct + wrong
-  const maxScore = test.questions.reduce((s, q) => s + qMarks(examId, q).marks, 0)
-  return {
-    score, maxScore, correct, wrong, skipped, attempted,
-    accuracy: attempted ? Math.round(100 * correct / attempted) : 0,
-    sections: Object.values(sections)
   }
 }
 

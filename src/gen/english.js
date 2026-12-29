@@ -1,12 +1,7 @@
 import { SYNONYMS, ANTONYMS, IDIOMS, ONE_WORD, SPELLING, FILL_BLANKS, ERROR_SPOTTING, SENTENCE_IMPROVEMENT, PASSAGES, PARAJUMBLES } from '../data/englishBank.js'
-import { mulberry32, shuffle, ri, pick } from './utils.js'
+import { mulberry32, shuffle, mcq } from './utils.js'
 
-const mk = (rng, q, correct, wrongs, sol, extra = {}) => {
-  const pool = []
-  for (const w of wrongs) if (w !== correct && !pool.includes(w)) pool.push(w)
-  const options = shuffle(rng, [correct, ...pool.slice(0, 3)])
-  return { q, options, answer: options.indexOf(correct), sol, difficulty: 'Medium', ...extra }
-}
+const mk = (rng, q, correct, wrongs, sol, extra = {}) => ({ ...mcq(rng, q, correct, wrongs, sol), ...extra })
 
 export function buildEnglish(seed = 7) {
   const rng = mulberry32(seed)

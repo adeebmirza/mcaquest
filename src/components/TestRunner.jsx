@@ -1,18 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { session, toast } from '../session.js'
-import { analyze } from '../gen/index.js'
+import { analyze, questionMarks } from '../testRules.js'
+import { formatTime } from '../format.js'
 import { saveAttempt } from '../store.js'
 import { useExam } from '../examContext.js'
-import { navigate } from '../App.jsx'
+import { navigate } from '../router.js'
 import { scrollToTop } from '../scroll.js'
 import QuestionCard from './QuestionCard.jsx'
+import { TEXT } from '../constants/text.js'
 
-const fmtTime = s => {
-  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60
-  const mm = String(m).padStart(2, '0'), ss = String(sec).padStart(2, '0')
-  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`
-}
+const PALETTE_STATUSES = Object.entries(TEXT.runner.paletteStatuses)
+const STATUS_LABELS = TEXT.runner.paletteStatuses
 
 export default function TestRunner() {
   const { id: examId, exam } = useExam()
@@ -47,7 +46,7 @@ export default function TestRunner() {
       topicId: test.mode === 'topic' ? session.config?.id : undefined
     })
     session.result = { test, answers, analysis, date, config: session.config }
-    toast(auto ? 'Time up — paper auto-submitted' : 'Attempt saved')
+    toast(auto ? TEXT.runner.autoSubmitted : TEXT.runner.attemptSaved)
     navigate('/results')
   }
 
@@ -92,101 +91,156 @@ export default function TestRunner() {
 
   const select = i => setAnswers(prev => { const next = [...prev]; next[idx] = i; return next })
   const clear = () => setAnswers(prev => { const next = [...prev]; next[idx] = null; return next })
-  const toggleMark = () => setMarked(prev => {
-    const next = new Set(prev)
-    next.has(idx) ? next.delete(idx) : next.add(idx)
-    return next
-  })
+  const toggleMarkAndNext = () => {
+    setMarked(prev => {
+      const next = new Set(prev)
+      next.has(idx) ? next.delete(idx) : next.add(idx)
+      return next
+    })
+    if (idx < test.questions.length - 1) jump(idx + 1)
+  }
+
+  const paletteStatus = i => {
+    if (marked.has(i)) return answers[i] != null ? 'answered-marked' : 'marked'
+    if (answers[i] != null) return 'answered'
+    return visited.has(i) ? 'not-answered' : 'not-visited'
+  }
+
+  const statusCounts = Object.fromEntries(PALETTE_STATUSES.map(([status]) => [status, 0]))
+  test.questions.forEach((_, i) => { statusCounts[paletteStatus(i)] += 1 })
+  const currentMarks = questionMarks(examId, q)
 
   const palCls = i => {
-    let c = 'pal-btn'
-    if (visited.has(i)) c += ' visited'
-    if (answers[i] != null) c += ' answered'
-    if (marked.has(i)) c += ' marked'
+    let c = `pal-btn ${paletteStatus(i)}`
     if (i === idx) c += ' current'
     return c
   }
 
   return (
-    <main className="page container">
-      <div className="runner">
-        <div className="runner-main">
-          <div className="runner-top">
+    <main className="exam-page">
+      <div className="exam-console">
+        <header className="exam-banner">
+          <button className="exam-exit-btn" onClick={() => navigate(`/${examId}`)}>{TEXT.icons.back} <span>{TEXT.runner.back}</span></button>
+          <div className="exam-identity">
+            <span className="exam-logo">{TEXT.brand.mark}</span>
             <div>
-              <div className="runner-title">{test.title}</div>
-              <div style={{ fontSize: 12, color: 'var(--faint)', marginTop: 2 }}>
-                Q{idx + 1} of {test.questions.length} · {answeredCount} answered · {test.negative ? 'negative marking on' : 'no negative marking'}
+              <div className="exam-name">{exam.EXAM.name}</div>
+              <div className="exam-session">{test.title}<span>{TEXT.runner.practiceSimulation}</span></div>
+            </div>
+          </div>
+          <div className="exam-banner-meta">
+            <span>{TEXT.runner.questions(test.questions.length)}</span>
+            <span>{TEXT.runner.minutes(test.durationMin)}</span>
+          </div>
+          <div className="exam-header-actions">
+            <div className={`exam-timer timer ${timerCls}`} role="timer" aria-live="off">
+              <span>{TEXT.runner.timeLeft}</span>
+              <strong>{formatTime(remaining)}</strong>
+              <div className="timer-bar"><span style={{ width: `${(remaining / total) * 100}%` }} /></div>
+            </div>
+            <button className="btn btn-primary exam-submit-btn" onClick={() => setConfirming(true)}>{TEXT.runner.submitPaper}</button>
+          </div>
+        </header>
+
+        {sectionStarts.length > 0 && (
+          <div className="section-tabs" aria-label={TEXT.runner.examSections}>
+            {sectionStarts.map(s => {
+              const sub = exam.getSubject(s.subject)
+              return (
+                <button
+                  key={s.subject}
+                  className={`sec-tab ${q.subject === s.subject ? 'active' : ''}`}
+                  style={{ '--accent': `var(--${sub.color})` }}
+                  onClick={() => jump(s.start)}
+                  aria-pressed={q.subject === s.subject}
+                >{sub.icon} {sub.short}</button>
+              )
+            })}
+          </div>
+        )}
+
+        <div className="runner">
+          <section className="runner-main" aria-label={TEXT.runner.questionArea}>
+            <div className="exam-question-shell">
+              <div className="question-toolbar">
+                <div>
+                  <div className="question-number">{TEXT.runner.questionNumber(idx + 1)}</div>
+                  <div className="question-type">{TEXT.runner.questionType}</div>
+                </div>
+                <div className="question-marking">
+                  <span className="mark-positive">{TEXT.common.positiveMarks(currentMarks.marks)}<small>{TEXT.runner.correctAnswer}</small></span>
+                  <span className="mark-negative">{TEXT.common.negativeMarks(test.negative ? currentMarks.neg : 0)}<small>{TEXT.runner.incorrectAnswer}</small></span>
+                </div>
+              </div>
+              <div className="exam-question">
+                <QuestionCard
+                  key={q.id}
+                  q={q}
+                  index={idx}
+                  mode="test"
+                  selected={answers[idx]}
+                  onSelect={select}
+                  hueClass={`hue-${exam.getSubject(q.subject)?.color || 'amber'}`}
+                />
               </div>
             </div>
-            <div className={`timer ${timerCls}`}>⏱ {fmtTime(remaining)}</div>
-            <div className="timer-bar"><span style={{ width: `${(remaining / total) * 100}%` }} /></div>
-          </div>
 
-          {sectionStarts.length > 0 && (
-            <div className="section-tabs">
-              {sectionStarts.map(s => {
-                const sub = exam.getSubject(s.subject)
-                return (
-                  <button
-                    key={s.subject}
-                    className={`sec-tab ${q.subject === s.subject ? 'active' : ''}`}
-                    style={{ '--accent': `var(--${sub.color})` }}
-                    onClick={() => jump(s.start)}
-                  >{sub.icon} {sub.short}</button>
-                )
-              })}
+            <div className="runner-nav">
+              <button className="btn exam-clear-btn" onClick={() => jump(idx - 1)} disabled={idx === 0}>{TEXT.runner.previous}</button>
+              <button className="btn exam-clear-btn" onClick={clear} disabled={answers[idx] == null}>{TEXT.runner.clearResponse}</button>
+              <button
+                className={`btn exam-review-btn ${marked.has(idx) ? 'active' : ''}`}
+                onClick={toggleMarkAndNext}
+                aria-pressed={marked.has(idx)}
+              >
+                {TEXT.runner.markForReview(marked.has(idx), idx < test.questions.length - 1)}
+              </button>
+              {idx < test.questions.length - 1
+                ? <button className="btn btn-primary exam-save-btn" onClick={() => jump(idx + 1)}>{TEXT.runner.saveNext}</button>
+                : <button className="btn btn-primary exam-save-btn" onClick={() => setConfirming(true)}>{TEXT.runner.submitPaper}</button>}
             </div>
-          )}
+          </section>
 
-          <QuestionCard
-            key={q.id}
-            q={q}
-            index={idx}
-            mode="test"
-            selected={answers[idx]}
-            onSelect={select}
-            hueClass={`hue-${exam.getSubject(q.subject)?.color || 'amber'}`}
-          />
-
-          <div className="runner-nav">
-            <button className="btn btn-ghost" onClick={() => jump(idx - 1)} disabled={idx === 0}>← Prev</button>
-            <button className="btn btn-ghost" onClick={toggleMark} style={marked.has(idx) ? { borderColor: 'var(--violet)', color: 'var(--violet)' } : undefined}>
-              {marked.has(idx) ? '★ Marked' : '☆ Mark for review'}
-            </button>
-            <button className="btn btn-ghost" onClick={clear} disabled={answers[idx] == null}>Clear</button>
-            {idx < test.questions.length - 1
-              ? <button className="btn btn-primary" onClick={() => jump(idx + 1)} style={{ marginLeft: 'auto' }}>Save & Next →</button>
-              : <button className="btn btn-primary" onClick={() => setConfirming(true)} style={{ marginLeft: 'auto' }}>Submit paper ✓</button>}
-          </div>
+          <aside className="runner-side" aria-label={TEXT.runner.questionNavigation}>
+            <div className="panel">
+              <div className="candidate-card">
+                <span className="candidate-avatar">{TEXT.runner.candidateAvatar}</span>
+                <div><strong>{TEXT.runner.candidateName}</strong><span>{TEXT.runner.candidateSession}</span></div>
+              </div>
+              <div className="palette-heading">
+                <div className="panel-title">{TEXT.runner.paletteTitle}</div>
+                <span>{TEXT.runner.answeredProgress(answeredCount, test.questions.length)}</span>
+              </div>
+              <div
+                className="palette"
+                data-lenis-prevent
+                style={{ maxHeight: 'min(48vh, 430px)', overflowY: 'auto', overscrollBehavior: 'contain' }}
+              >
+                {test.questions.map((_, i) => (
+                  <motion.button
+                    key={i}
+                    className={palCls(i)}
+                    onClick={() => jump(i)}
+                    aria-label={TEXT.runner.paletteQuestion(i + 1, STATUS_LABELS[paletteStatus(i)])}
+                    aria-current={i === idx ? 'step' : undefined}
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+                  >{i + 1}</motion.button>
+                ))}
+              </div>
+              <div className="pal-legend">
+                {PALETTE_STATUSES.map(([status, label]) => (
+                  <div className="pal-legend-row" key={status}>
+                    <i className={`pal-status-icon ${status}`}>{statusCounts[status]}</i>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="pal-note">{TEXT.runner.paletteNote}</div>
+            </div>
+          </aside>
         </div>
-
-        <aside className="runner-side">
-          <div className="panel">
-            <div className="panel-title">Question palette</div>
-            <div className="palette" style={{ maxHeight: 'min(52vh, 460px)', overflowY: 'auto', paddingRight: 4 }}>
-              {test.questions.map((_, i) => (
-                <motion.button
-                  key={i}
-                  className={palCls(i)}
-                  onClick={() => jump(i)}
-                  aria-label={`Question ${i + 1}`}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.92 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                >{i + 1}</motion.button>
-              ))}
-            </div>
-            <div className="pal-legend">
-              <span><i style={{ background: 'color-mix(in srgb, var(--green) 50%, transparent)' }} /> Answered</span>
-              <span><i style={{ background: 'color-mix(in srgb, var(--violet) 50%, transparent)' }} /> Marked</span>
-              <span><i style={{ background: 'var(--surface)', border: '1px solid var(--line-strong)' }} /> Visited</span>
-              <span><i style={{ background: 'var(--surface)', border: '1px solid var(--line)' }} /> Not visited</span>
-            </div>
-            <button className="btn btn-primary" style={{ width: '100%', marginTop: 16 }} onClick={() => setConfirming(true)}>
-              Submit paper
-            </button>
-          </div>
-        </aside>
       </div>
 
       <AnimatePresence>
@@ -207,16 +261,16 @@ export default function TestRunner() {
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             >
-              <h3>Submit this paper?</h3>
-              <p>Once submitted you'll see your score, section analysis and every worked solution. The timer keeps running until you confirm.</p>
+              <h3>{TEXT.runner.submitTitle}</h3>
+              <p>{TEXT.runner.submitDescription}</p>
               <div className="modal-stats">
-                <div className="modal-stat"><div className="n" style={{ color: 'var(--green)' }}>{answeredCount}</div><div className="l">Answered</div></div>
-                <div className="modal-stat"><div className="n" style={{ color: 'var(--violet)' }}>{marked.size}</div><div className="l">Marked</div></div>
-                <div className="modal-stat"><div className="n" style={{ color: 'var(--muted)' }}>{unattempted}</div><div className="l">Unattempted</div></div>
+                <div className="modal-stat"><div className="n" style={{ color: 'var(--green)' }}>{answeredCount}</div><div className="l">{TEXT.runner.paletteStatuses.answered}</div></div>
+                <div className="modal-stat"><div className="n" style={{ color: 'var(--violet)' }}>{marked.size}</div><div className="l">{TEXT.runner.marked}</div></div>
+                <div className="modal-stat"><div className="n" style={{ color: 'var(--muted)' }}>{unattempted}</div><div className="l">{TEXT.runner.unattempted}</div></div>
               </div>
               <div className="modal-actions">
-                <button className="btn btn-ghost" onClick={() => setConfirming(false)}>Keep solving</button>
-                <button className="btn btn-primary" onClick={() => finish(false)}>Submit ✓</button>
+                <button className="btn btn-ghost" onClick={() => setConfirming(false)}>{TEXT.runner.keepSolving}</button>
+                <button className="btn btn-primary" onClick={() => finish(false)}>{TEXT.runner.submit}</button>
               </div>
             </motion.div>
           </motion.div>

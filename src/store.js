@@ -1,3 +1,5 @@
+import { DEFAULT_EXAM } from './data/exams.js'
+
 const KEY = 'nimcet-forge-v1'
 
 function load() {
@@ -7,9 +9,9 @@ function save(data) {
   try { localStorage.setItem(KEY, JSON.stringify(data)) } catch { /* storage full/blocked — history is best-effort */ }
 }
 
-const examOf = a => a.exam || 'nimcet'
+const examOf = a => a.exam || DEFAULT_EXAM
 
-export function getHistory(examId = 'nimcet') {
+export function getHistory(examId = DEFAULT_EXAM) {
   return (load().history || []).filter(a => examOf(a) === examId)
 }
 
@@ -18,28 +20,28 @@ export function saveAttempt(attempt) {
   data.history = [attempt, ...(data.history || [])].slice(0, 120)
   const exam = examOf(attempt)
   data.best ||= {}
-  if (data.bestMock) { data.best.nimcet ||= data.bestMock; delete data.bestMock }
+  if (data.bestMock) { data.best[DEFAULT_EXAM] ||= data.bestMock; delete data.bestMock }
   if (attempt.mode === 'full' && (!data.best[exam] || attempt.score > data.best[exam].score)) {
     data.best[exam] = { score: attempt.score, maxScore: attempt.maxScore, date: attempt.date }
   }
   save(data)
 }
 
-export function getBestMock(examId = 'nimcet') {
+export function getBestMock(examId = DEFAULT_EXAM) {
   const data = load()
   if (data.best) return data.best[examId] || null
-  return examId === 'nimcet' ? (data.bestMock || null) : null
+  return examId === DEFAULT_EXAM ? (data.bestMock || null) : null
 }
 
-export function clearHistory(examId = 'nimcet') {
+export function clearHistory(examId = DEFAULT_EXAM) {
   const data = load()
   data.history = (data.history || []).filter(a => examOf(a) !== examId)
   if (data.best) delete data.best[examId]
-  if (examId === 'nimcet') delete data.bestMock
+  if (examId === DEFAULT_EXAM) delete data.bestMock
   save(data)
 }
 
-export function getTopicStats(examId = 'nimcet') {
+export function getTopicStats(examId = DEFAULT_EXAM) {
   const stats = {}
   for (const a of getHistory(examId)) {
     if (a.mode !== 'topic' || !a.topicId) continue

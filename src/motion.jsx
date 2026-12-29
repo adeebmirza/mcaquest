@@ -2,7 +2,14 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useMotionValue, useSpring, animate } from 'framer-motion'
 
 export const EASE = [0.22, 1, 0.36, 1]
-export const SPRING = { type: 'spring', stiffness: 380, damping: 30 }
+export const heroStagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } }
+}
+export const heroItem = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE } }
+}
 
 export function Reveal({ children, delay = 0, y = 18, className = '', once = true, ...rest }) {
   return (
@@ -34,7 +41,7 @@ export function Stagger({ children, className = '', gap = 0.07, ...rest }) {
   )
 }
 
-export const staggerItem = {
+const staggerItem = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } }
 }
