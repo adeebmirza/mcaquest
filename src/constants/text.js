@@ -1,14 +1,10 @@
 export const TEXT = {
-  metadata: {
-    title: 'MCA Forge — NIMCET & CUET PG MCA 2027 Prep · PYQs · Mock Tests',
-    description: 'NIMCET & CUET PG (MCA) 2027 preparation — years of PYQs, full syllabus topic-wise practice, 20,000+ question bank and full-length mock tests with real marking schemes.'
-  },
   brand: {
     logo: '/intellihelper-logo.png',
     logoAlt: 'IntelliHelper',
     name: 'MCA',
-    accent: 'Forge',
-    full: 'MCA Forge'
+    accent: 'Quest',
+    full: 'MCAQuest'
   },
   icons: {
     bolt: '⚡',
@@ -63,6 +59,8 @@ export const TEXT = {
   },
   footer: {
     tagline: '— built for NIMCET, CUET PG & JMI MCA 2027 aspirants.',
+    builtBy: 'Built by',
+    uiBy: 'UI powered by',
     disclaimer: 'Full PYQ papers: CUET PG verified against NTA official keys; NIMCET and JMI MCA transcribed from published papers with independently worked solutions. Not affiliated with the NITs, NTA or Jamia Millia Islamia.'
   },
   countdown: {
@@ -80,8 +78,8 @@ export const TEXT = {
   },
   hub: {
     kicker: 'NIMCET · CUET PG · JMI MCA — entrances 2027',
-    title: 'Forge your MCA rank.',
-    titleAccent: 'Three entrances. One forge.',
+    title: 'MCA Entrance Exam Prep 2027.',
+    titleAccent: 'Three entrances. One quest.',
     subtitle: 'Deep practice banks with worked solutions, timed mocks at every scale, and previous-year papers labelled by year, subject and topic — for NIMCET, CUET PG (MCA) and JMI MCA. Pick your battlefield.',
     cards: [
       {
@@ -109,7 +107,7 @@ export const TEXT = {
         date: 'May 2027 · JMI'
       }
     ],
-    enter: 'Enter the forge →',
+    enter: 'Begin the quest →',
     stats: {
       practiceQuestions: 'practice questions',
       pyqs: years => `PYQs · ${years}`,
@@ -145,8 +143,8 @@ export const TEXT = {
   },
   home: {
     kicker: (name, fullName) => `${name} · ${fullName}`,
-    title: 'Forge your rank.',
-    titleAccent: 'One question at a time.',
+    title: examName => `${examName} Preparation`,
+    titleAccent: 'Quest for your rank.',
     subtitle: ({ years, bank, marking, date }) => `${years} years of previous-year questions, a ${bank}+ question bank across every syllabus topic, and full-length mock tests with the ${marking}. Everything you need to walk into ${date} ready.`,
     startFullMock: (questions, duration) => `⚡ Start Full Mock — ${questions} Q / ${duration} min`,
     browsePyqs: years => `Browse ${years}-Year PYQs`,
@@ -191,7 +189,8 @@ export const TEXT = {
     allSubjects: 'All subjects →',
     patternTitle: 'The real exam pattern',
     patternSummary: (mode, duration, negative) => `${mode} · ${duration} minutes · ${negative}% negative marking`,
-    howItWorks: 'How Forge works',
+    howItWorks: 'How MCAQuest works',
+    faqTitle: examShort => `${examShort} 2027 — frequently asked questions`,
     features: [
       {
         tone: 'amber',
@@ -222,18 +221,20 @@ export const TEXT = {
     closingAction: '⚡ Take the Full Mock'
   },
   subjects: {
-    title: 'Subjects & Chapters',
+    title: examName => `${examName} Subjects & Chapters`,
     subtitle: ({ examName, subjects, chapters, topics }) => `The complete ${examName} syllabus — ${subjects} subjects, ${chapters} chapters, ${topics} topics. Open a subject to drill chapters and topics, or jump straight into a timed test.`,
     bankQuestions: count => `${count} questions`
   },
   subject: {
     notFound: 'Subject not found.',
+    pageTitle: (subjectName, examShort) => `${examShort} ${subjectName} Practice`,
     testSubject: '⚡ Test this subject',
     testChapter: 'Test chapter',
     best: percentage => `Best: ${percentage}%`
   },
   topic: {
     notFound: 'Topic not found.',
+    pageTitle: (topicName, examShort) => `${topicName} — ${examShort} Questions & PYQs`,
     practiceQuestions: capacity => `${capacity} practice questions`,
     workedSolutions: 'worked solutions on every question',
     practiceTest: '⚡ Practice test',
@@ -258,7 +259,7 @@ export const TEXT = {
     closingAction: 'Browse subjects & chapters'
   },
   pyq: {
-    title: 'Previous Year Questions',
+    title: (examShort, year) => `${examShort} ${year} Question Paper with Solutions`,
     subtitle: ({ questions, years, examName, yearRange }) => `${questions} questions from ${years} ${examName} papers (${yearRange}), each labelled by year, subject and topic. Browse with instant answers, or attempt a year as a timed paper.`,
     defaultPaperNotice: 'transcribed from published archives.',
     fullPaper: year => `Full ${year} paper`,
@@ -359,7 +360,7 @@ export const TEXT = {
     questionNavigation: 'Question navigation',
     candidateAvatar: 'PC',
     candidateName: 'Practice Candidate',
-    candidateSession: 'MCA Forge · CBT Simulation',
+    candidateSession: 'MCAQuest · CBT Simulation',
     paletteTitle: 'Question Palette',
     answeredProgress: (answered, total) => `${answered} / ${total} answered`,
     paletteQuestion: (number, status) => `Question ${number}: ${status}`,

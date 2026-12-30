@@ -1,17 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { TEXT } from './src/constants/text.js'
+import { pageSeo, headTags, siteJsonLd } from './src/seo.js'
 
-const htmlText = {
-  name: 'forge-html-text',
-  transformIndexHtml: () => [
-    { tag: 'title', children: TEXT.metadata.title, injectTo: 'head' },
-    { tag: 'meta', attrs: { name: 'description', content: TEXT.metadata.description }, injectTo: 'head' }
-  ]
+const htmlSeo = {
+  name: 'mcaquest-seo',
+  transformIndexHtml: html => html.replace(
+    '</head>',
+    `    ${headTags(pageSeo({ kind: 'hub' }))}\n    <script type="application/ld+json" data-seo="site">${JSON.stringify(siteJsonLd())}</script>\n  </head>`
+  )
 }
 
 export default defineConfig({
-  plugins: [react(), htmlText],
+  plugins: [react(), htmlSeo],
   server: { port: 5173, host: true },
   build: {
     rollupOptions: {

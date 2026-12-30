@@ -4,6 +4,7 @@ import { useExam } from '../examContext.js'
 import { topicCapacity } from '../gen/index.js'
 import { Stagger, useSpotlight, EASE } from '../motion.jsx'
 import { TEXT } from '../constants/text.js'
+import { seoName } from '../seo.js'
 
 export default function Subjects() {
   const { id: examId, exam, href } = useExam()
@@ -13,7 +14,7 @@ export default function Subjects() {
   return (
     <main className="page container">
       <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <span>{TEXT.common.subjects}</span></div>
-      <h1 className="page-title rise d1">{TEXT.subjects.title}</h1>
+      <h1 className="page-title rise d1">{TEXT.subjects.title(seoName(exam))}</h1>
       <p className="page-sub rise d2">
         {TEXT.subjects.subtitle({ examName: exam.EXAM.name, subjects: exam.SUBJECTS.length, chapters, topics })}
       </p>

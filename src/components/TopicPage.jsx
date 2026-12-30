@@ -4,6 +4,7 @@ import { getTopicQuestions, topicCapacityLabel } from '../gen/index.js'
 import QuestionCard from './QuestionCard.jsx'
 import { Glider } from '../motion.jsx'
 import { TEXT } from '../constants/text.js'
+import { examShortLabel } from '../seo.js'
 
 export default function TopicPage({ id }) {
   const { id: examId, exam, href } = useExam()
@@ -39,7 +40,7 @@ export default function TopicPage({ id }) {
       </div>
       <div className="rise d1" style={{ display: 'flex', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 240 }}>
-          <h1 className="page-title">{topic.name}</h1>
+          <h1 className="page-title">{TEXT.topic.pageTitle(topic.name, examShortLabel(exam))}</h1>
           <p className="page-sub">{TEXT.setup.topicSubtitle(topic)}</p>
           <div className="subject-meta" style={{ marginTop: 12 }}>
             <span className="chip accent">{TEXT.topic.practiceQuestions(capacity)}</span>

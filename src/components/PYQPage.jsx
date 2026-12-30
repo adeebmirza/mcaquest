@@ -3,13 +3,12 @@ import { motion } from 'framer-motion'
 import { useExam } from '../examContext.js'
 import QuestionCard from './QuestionCard.jsx'
 import { TEXT } from '../constants/text.js'
+import { examShortLabel } from '../seo.js'
 
 export default function PYQPage({ initialYear }) {
   const { exam, href } = useExam()
-  const [year, setYear] = useState(() => {
-    const y = Number(initialYear)
-    return exam.PYQ_YEARS.includes(y) ? y : exam.PYQ_YEARS[0]
-  })
+  const y = Number(initialYear)
+  const year = exam.PYQ_YEARS.includes(y) ? y : exam.PYQ_YEARS[0]
   const [subject, setSubject] = useState('all')
   const [search, setSearch] = useState('')
 
@@ -27,24 +26,24 @@ export default function PYQPage({ initialYear }) {
 
   return (
     <main className="page container">
-      <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <span>{TEXT.common.pyqs}</span></div>
-      <h1 className="page-title rise d1">{TEXT.pyq.title}</h1>
+      <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <a href={href('/pyq')}>{TEXT.common.pyqs}</a> <span>/</span> <span>{year}</span></div>
+      <h1 className="page-title rise d1">{TEXT.pyq.title(examShortLabel(exam), year)}</h1>
       <p className="page-sub rise d2">
         {TEXT.pyq.subtitle({ questions: exam.PYQS.length, years: exam.PYQ_YEARS.length, examName: exam.shortName, yearRange: exam.yearsLabel })}
       </p>
 
       <div className="year-grid rise d3" style={{ marginTop: 26 }}>
         {exam.PYQ_YEARS.map(y => (
-          <motion.button
+          <motion.a
             key={y}
+            href={href(`/pyq/${y}`)}
             className={`year-card ${y === year ? 'active' : ''}`}
-            onClick={() => setYear(y)}
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 450, damping: 28 }}
           >
             <div className="year-num">{y}</div>
             <div className="year-count">{TEXT.common.questions(exam.pyqsOfYear(y).length)}</div>
-          </motion.button>
+          </motion.a>
         ))}
       </div>
 

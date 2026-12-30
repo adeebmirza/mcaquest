@@ -4,7 +4,8 @@ import { session } from './session.js'
 import { Glider, Magnetic, EASE } from './motion.jsx'
 import { ExamContext } from './examContext.js'
 import { EXAMS, getExam } from './data/exams.js'
-import { makeHref, parseHash } from './router.js'
+import { makeHref, parsePath } from './router.js'
+import { applySeo, pageSeo, SITE } from './seo.js'
 import { initSmoothScroll, destroySmoothScroll, scrollToTop } from './scroll.js'
 import { currentTheme, toggleTheme } from './theme.js'
 import { TEXT } from './constants/text.js'
@@ -28,7 +29,7 @@ const NAV = [
 ]
 
 export default function App() {
-  const [route, setRoute] = useState(parseHash)
+  const [route, setRoute] = useState(() => parsePath())
   const [menuOpen, setMenuOpen] = useState(false)
   const [toastMsg, setToastMsg] = useState(null)
   const [theme, setTheme] = useState(currentTheme)
@@ -39,9 +40,13 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const onHash = () => { setRoute(parseHash()); setMenuOpen(false); scrollToTop(true) }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onNav = () => { setRoute(parsePath()); setMenuOpen(false); scrollToTop(true) }
+    window.addEventListener('popstate', onNav)
+    window.addEventListener('app:navigate', onNav)
+    return () => {
+      window.removeEventListener('popstate', onNav)
+      window.removeEventListener('app:navigate', onNav)
+    }
   }, [])
 
   useEffect(() => {
@@ -79,13 +84,39 @@ export default function App() {
   const ctx = useMemo(() => ({ id: ctxExamId, exam: getExam(ctxExamId), href: makeHref(ctxExamId) }), [ctxExamId])
   const href = ctx.href
 
+  useEffect(() => {
+    if (key !== 'pyq') return
+    const exam = getExam(ctxExamId)
+    const y = Number(route.parts[1] || route.query.get('year'))
+    const year = exam.PYQ_YEARS.includes(y) ? y : exam.PYQ_YEARS[0]
+    const target = `/${ctxExamId}/pyq/${year}/`
+    if (location.pathname !== target) history.replaceState(null, '', target)
+  }, [key, ctxExamId, route])
+
+  useEffect(() => {
+    const exam = getExam(ctxExamId)
+    let seo
+    if (isHub) seo = pageSeo({ kind: 'hub' })
+    else if (key === '') seo = pageSeo({ kind: 'home', exam })
+    else if (key === 'syllabus') seo = pageSeo({ kind: 'syllabus', exam })
+    else if (key === 'subjects') seo = pageSeo({ kind: 'subjects', exam })
+    else if (key === 'subject' && exam.getSubject(route.parts[1])) seo = pageSeo({ kind: 'subject', exam, subject: exam.getSubject(route.parts[1]) })
+    else if (key === 'topic' && exam.getTopic(route.parts[1])) seo = pageSeo({ kind: 'topic', exam, topic: exam.getTopic(route.parts[1]) })
+    else if (key === 'pyq') {
+      const y = Number(route.parts[1] || route.query.get('year'))
+      seo = pageSeo({ kind: 'pyq', exam, year: exam.PYQ_YEARS.includes(y) ? y : exam.PYQ_YEARS[0] })
+    } else if (key === 'setup' && route.parts[1] === 'full') seo = pageSeo({ kind: 'setup', exam })
+    else seo = pageSeo({ kind: 'other', exam })
+    applySeo(seo)
+  }, [key, isHub, ctxExamId, route])
+
   let page
   if (isHub) page = <Hub />
   else if (key === '') page = <Home />
   else if (key === 'subjects') page = <Subjects />
   else if (key === 'subject') page = <SubjectPage key={route.parts[1]} id={route.parts[1]} />
   else if (key === 'topic') page = <TopicPage key={route.parts[1]} id={route.parts[1]} />
-  else if (key === 'pyq') page = <PYQPage key={`${ctxExamId}-${route.query.get('year') || 'latest'}`} initialYear={route.query.get('year')} />
+  else if (key === 'pyq') page = <PYQPage key={`${ctxExamId}-${route.parts[1] || 'latest'}`} initialYear={route.parts[1] || route.query.get('year')} />
   else if (key === 'syllabus') page = <SyllabusPage />
   else if (key === 'setup') page = <TestSetup key={`${ctxExamId}-${route.parts[1]}-${route.parts[2]}`} mode={route.parts[1] || 'topic'} id={route.parts[2]} />
   else if (key === 'test') page = session.test ? <TestRunner /> : <Home />
@@ -103,7 +134,7 @@ export default function App() {
         {!inTest && (
         <nav className="nav">
           <div className="nav-inner">
-            <a className="brand" href="#/">
+            <a className="brand" href="/">
               <img className="brand-mark" src={TEXT.brand.logo} alt={TEXT.brand.logoAlt} />
               {TEXT.brand.name}<em>{TEXT.brand.accent}</em>
             </a>
@@ -167,6 +198,12 @@ export default function App() {
                   <div>
                     <strong style={{ color: 'var(--text)' }}>{TEXT.brand.full}</strong> {TEXT.footer.tagline}
                     <div style={{ marginTop: 4 }}>{TEXT.footer.disclaimer}</div>
+                    <div style={{ marginTop: 8 }}>
+                      {TEXT.footer.builtBy}{' '}
+                      <a href={SITE.maker.url} target="_blank" rel="noopener" style={{ color: 'var(--amber)' }}>{SITE.maker.name}</a>
+                      {' · '}{TEXT.footer.uiBy}{' '}
+                      <a href={SITE.maker.url} target="_blank" rel="noopener" style={{ color: 'var(--amber)' }}>{SITE.maker.ui}</a>
+                    </div>
                   </div>
                   <div style={{ display: 'flex', gap: 18 }}>
                     {EXAM_LIST.map(exam => <a key={exam.id} href={makeHref(exam.id)('/')}>{exam.shortName}</a>)}

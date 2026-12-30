@@ -5,6 +5,7 @@ import { topicCapacityLabel } from '../gen/index.js'
 import { getTopicStats } from '../store.js'
 import { EASE } from '../motion.jsx'
 import { TEXT } from '../constants/text.js'
+import { examShortLabel } from '../seo.js'
 
 export default function SubjectPage({ id }) {
   const { id: examId, exam, href } = useExam()
@@ -25,7 +26,7 @@ export default function SubjectPage({ id }) {
       <div className="rise d1" style={{ display: 'flex', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div className="subject-icon" style={{ width: 56, height: 56, fontSize: 27 }}>{subject.icon}</div>
         <div style={{ flex: 1, minWidth: 240 }}>
-          <h1 className="page-title">{subject.name}</h1>
+          <h1 className="page-title">{TEXT.subject.pageTitle(subject.name, examShortLabel(exam))}</h1>
           <p className="page-sub">{subject.blurb}</p>
           <div className="subject-meta" style={{ marginTop: 12 }}>
             <span className="chip accent">{subject.questions} {exam.EXAM.qUnitShort}</span>

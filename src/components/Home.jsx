@@ -8,6 +8,7 @@ import { getHistory, getBestMock } from '../store.js'
 import { Reveal, Stagger, Item, Counter, Magnetic, useSpotlight, EASE, heroStagger, heroItem } from '../motion.jsx'
 import { formatCompact, formatDate, formatTime } from '../format.js'
 import { TEXT } from '../constants/text.js'
+import { examFaqs, seoName } from '../seo.js'
 
 export default function Home() {
   const { id: examId, exam, href } = useExam()
@@ -28,7 +29,7 @@ export default function Home() {
               <span className="hero-kicker"><span className="dot" /> {TEXT.home.kicker(EXAM.name, EXAM.fullName)}</span>
             </motion.div>
             <motion.h1 variants={heroItem}>
-              {TEXT.home.title}<br /><span className="serif">{TEXT.home.titleAccent}</span>
+              {TEXT.home.title(seoName(exam))}<br /><span className="serif">{TEXT.home.titleAccent}</span>
             </motion.h1>
             <motion.p className="hero-sub" variants={heroItem}>
               {TEXT.home.subtitle({ years: PYQ_YEARS.length, bank: formatCompact(stats.total), marking: EXAM.markingLabel, date: EXAM.heroDate })}
@@ -183,6 +184,18 @@ export default function Home() {
           ))}
         </section>
       )}
+
+      <section className="container section">
+        <Reveal className="section-head"><h2 className="section-title">{TEXT.home.faqTitle(EXAM.shortName)}</h2></Reveal>
+        <div className="faq-list">
+          {examFaqs(exam).map(f => (
+            <details className="faq-item" key={f.q}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
       <Reveal className="container section" style={{ textAlign: 'center', padding: '30px 0 10px' }}>
         <h2 className="section-title" style={{ fontSize: 30 }}>{TEXT.home.closingTitle}</h2>
