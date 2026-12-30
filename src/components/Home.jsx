@@ -197,7 +197,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Reveal className="container section" style={{ textAlign: 'center', padding: '30px 0 10px' }}>
+      <Reveal className="container section" style={{ textAlign: 'center', paddingTop: 30, paddingBottom: 10 }}>
         <h2 className="section-title" style={{ fontSize: 30 }}>{TEXT.home.closingTitle}</h2>
         <p className="section-sub" style={{ margin: '10px auto 26px', maxWidth: 480 }}>
           {TEXT.home.closingSubtitle(EXAM.totalQuestions, EXAM.totalMarks, EXAM.seatLine)}

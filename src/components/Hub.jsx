@@ -83,7 +83,7 @@ export default function Hub() {
         </Stagger>
       </section>
 
-      <Reveal className="container section" style={{ textAlign: 'center', padding: '20px 0 10px' }}>
+      <Reveal className="container section" style={{ textAlign: 'center', paddingTop: 20, paddingBottom: 10 }}>
         <h2 className="section-title" style={{ fontSize: 28 }}>{TEXT.hub.closingTitle}</h2>
         <p className="section-sub" style={{ margin: '10px auto 24px', maxWidth: 520 }}>
           {TEXT.hub.closingSubtitle}

@@ -79,7 +79,7 @@ export default function PYQPage({ initialYear }) {
           aria-label={TEXT.pyq.searchLabel}
         />
         <span className="chip">{TEXT.pyq.shown(list.length)}</span>
-        <a href={href(`/setup/pyq/${year}`)} className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }}>
+        <a href={href(`/setup/pyq/${year}`)} className="btn btn-primary btn-sm">
           {TEXT.pyq.attemptTimed(exam.shortName, year)}
         </a>
       </div>

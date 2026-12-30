@@ -23,7 +23,7 @@ export default function SubjectPage({ id }) {
   return (
     <main className={`page container hue-${subject.color}`}>
       <div className="crumbs rise"><a href={href('/')}>{TEXT.common.home}</a> <span>/</span> <a href={href('/subjects')}>{TEXT.common.subjects}</a> <span>/</span> <span>{subject.short}</span></div>
-      <div className="rise d1" style={{ display: 'flex', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <div className="rise d1 page-head">
         <div className="subject-icon" style={{ width: 56, height: 56, fontSize: 27 }}>{subject.icon}</div>
         <div style={{ flex: 1, minWidth: 240 }}>
           <h1 className="page-title">{TEXT.subject.pageTitle(subject.name, examShortLabel(exam))}</h1>
@@ -48,7 +48,6 @@ export default function SubjectPage({ id }) {
                 href={href(`/setup/chapter/${ch.id}`)}
                 className="btn btn-ghost btn-sm"
                 onClick={e => e.stopPropagation()}
-                style={{ marginLeft: 8 }}
               >{TEXT.subject.testChapter}</a>
               <span className="caret">{TEXT.icons.caret}</span>
             </div>

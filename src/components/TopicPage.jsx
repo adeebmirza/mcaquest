@@ -38,7 +38,7 @@ export default function TopicPage({ id }) {
         <a href={href(`/subject/${topic.subject.id}`)}>{topic.subject.short}</a> <span>/</span>
         <span>{topic.name}</span>
       </div>
-      <div className="rise d1" style={{ display: 'flex', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <div className="rise d1 page-head">
         <div style={{ flex: 1, minWidth: 240 }}>
           <h1 className="page-title">{TEXT.topic.pageTitle(topic.name, examShortLabel(exam))}</h1>
           <p className="page-sub">{TEXT.setup.topicSubtitle(topic)}</p>

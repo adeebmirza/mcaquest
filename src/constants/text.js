@@ -55,6 +55,10 @@ export const TEXT = {
     closeMenu: 'Close menu',
     chooseExam: 'Choose exam',
     fullMock: '⚡ Full Mock Test',
+    mockTab: 'Mock',
+    back: 'Back',
+    main: 'Main navigation',
+    primary: 'Primary navigation',
     switchTheme: theme => `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`
   },
   footer: {

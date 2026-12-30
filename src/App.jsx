@@ -11,6 +11,8 @@ import { currentTheme, toggleTheme } from './theme.js'
 import { TEXT } from './constants/text.js'
 import Hub from './components/Hub.jsx'
 import Home from './components/Home.jsx'
+import TabBar from './components/TabBar.jsx'
+import { IconBack } from './components/icons.jsx'
 import Subjects from './components/Subjects.jsx'
 import SubjectPage from './components/SubjectPage.jsx'
 import TopicPage from './components/TopicPage.jsx'
@@ -21,6 +23,7 @@ import TestRunner from './components/TestRunner.jsx'
 import Results from './components/Results.jsx'
 
 const EXAM_LIST = Object.values(EXAMS)
+const EXAM_HUE = Object.fromEntries(TEXT.hub.cards.map(c => [c.id, c.hue]))
 
 const NAV = [
   { path: '/subjects', label: TEXT.common.subjects, key: 'subjects' },
@@ -84,6 +87,12 @@ export default function App() {
   const ctx = useMemo(() => ({ id: ctxExamId, exam: getExam(ctxExamId), href: makeHref(ctxExamId) }), [ctxExamId])
   const href = ctx.href
 
+  const backTopic = key === 'topic' ? ctx.exam.getTopic(route.parts[1]) : null
+  const backHref = key === 'subject' ? href('/subjects')
+    : key === 'topic' ? href(backTopic ? `/subject/${backTopic.subject.id}` : '/subjects')
+    : key === 'setup' ? href('/')
+    : null
+
   useEffect(() => {
     if (key !== 'pyq') return
     const exam = getExam(ctxExamId)
@@ -132,8 +141,11 @@ export default function App() {
         <div className="bg-scene" />
         <div className="bg-grid" />
         {!inTest && (
-        <nav className="nav">
+        <nav className={`nav ${isHub ? 'nav-hub' : ''}`} aria-label={TEXT.navigation.main}>
           <div className="nav-inner">
+            {backHref && (
+              <a className="appbar-back" href={backHref} aria-label={TEXT.navigation.back}><IconBack /></a>
+            )}
             <a className="brand" href="/">
               <img className="brand-mark" src={TEXT.brand.logo} alt={TEXT.brand.logoAlt} />
               {TEXT.brand.name}<em>{TEXT.brand.accent}</em>
@@ -159,7 +171,9 @@ export default function App() {
               {!inTest && (
                 <div className="exam-switch" aria-label={TEXT.navigation.chooseExam}>
                   {EXAM_LIST.map(exam => (
-                    <a key={exam.id} href={makeHref(exam.id)('/')} className={`exam-pill ${!isHub && ctxExamId === exam.id ? 'active' : ''}`}>{exam.shortName}</a>
+                    <a key={exam.id} href={makeHref(exam.id)('/')} className={`exam-pill hue-${EXAM_HUE[exam.id]} ${!isHub && ctxExamId === exam.id ? 'active' : ''}`}>
+                      <span className="exam-dot" aria-hidden="true" />{exam.shortName}
+                    </a>
                   ))}
                 </div>
               )}
@@ -181,6 +195,17 @@ export default function App() {
               </AnimatePresence>
             </button>
           </div>
+          {!isHub && (
+            <div className="appbar-exams">
+              <div className="exam-switch" aria-label={TEXT.navigation.chooseExam}>
+                {EXAM_LIST.map(exam => (
+                  <a key={exam.id} href={makeHref(exam.id)('/')} className={`exam-pill hue-${EXAM_HUE[exam.id]} ${ctxExamId === exam.id ? 'active' : ''}`}>
+                    <span className="exam-dot" aria-hidden="true" />{exam.shortName}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </nav>
         )}
         <AnimatePresence mode="wait">
@@ -214,6 +239,7 @@ export default function App() {
             )}
           </motion.div>
         </AnimatePresence>
+        {!inTest && !isHub && <TabBar routeKey={key} />}
         <AnimatePresence>
           {toastMsg && (
             <motion.div
