@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "MCAQuest — NIMCET, CUET PG & JMI MCA Prep",
+  "short_name": "MCAQuest",
+  "description": "PYQs, syllabus, topic practice and full CBT-style mock tests for NIMCET, CUET PG and JMI MCA — free, and works offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#211c2c",
+  "theme_color": "#211c2c",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Full Mock Test",
+      "short_name": "Mock Test",
+      "description": "Start a full-length CBT-style mock test",
+      "url": "/nimcet/setup/full/",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Previous Year Papers",
+      "short_name": "PYQs",
+      "description": "Solve previous year question papers",
+      "url": "/nimcet/pyq/",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Subjects & Topics",
+      "short_name": "Subjects",
+      "description": "Browse subjects, chapters and topics",
+      "url": "/nimcet/subjects/",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

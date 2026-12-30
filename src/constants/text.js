@@ -61,6 +61,104 @@ export const TEXT = {
     primary: 'Primary navigation',
     switchTheme: theme => `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`
   },
+  install: {
+    navLabel: 'Install app',
+    navTitle: 'Install MCAQuest as an app',
+    footerLink: 'Install the app',
+    title: 'Install MCAQuest',
+    subtitle: 'A real app on your device — full screen, offline-ready, one tap away. Free, no app store needed.',
+    perks: [
+      { icon: 'bolt', label: 'Instant launch', hint: 'Home screen & dock' },
+      { icon: 'offline', label: 'Works offline', hint: 'PYQs & topics cached' },
+      { icon: 'expand', label: 'Full screen', hint: 'No browser bars' }
+    ],
+    installNow: 'Install app',
+    promptNote: 'One tap — your browser handles the rest.',
+    dismissedNote: 'Install was cancelled. You can tap Install again, or follow the manual steps below.',
+    thisDevice: 'On this device',
+    otherPlatforms: 'Other platforms',
+    done: 'Done',
+    close: 'Close install dialog',
+    platforms: {
+      ios: {
+        label: 'iPhone / iPad · Safari',
+        steps: [
+          { icon: 'share', text: 'Tap the Share button in Safari’s toolbar' },
+          { icon: 'plus', text: 'Scroll down and choose “Add to Home Screen”' },
+          { icon: 'install', text: 'Tap “Add” — MCAQuest appears on your home screen' }
+        ]
+      },
+      iosOther: {
+        label: 'iPhone / iPad',
+        steps: [
+          { icon: 'compass', text: 'Open this page in Safari (iOS installs from Safari)' },
+          { icon: 'share', text: 'Tap the Share button in the toolbar' },
+          { icon: 'plus', text: 'Choose “Add to Home Screen”, then tap “Add”' }
+        ]
+      },
+      androidChrome: {
+        label: 'Android · Chrome',
+        steps: [
+          { icon: 'dots', text: 'Tap the ⋮ menu at the top-right of Chrome' },
+          { icon: 'install', text: 'Tap “Install app” (or “Add to Home screen”)' },
+          { icon: 'plus', text: 'Confirm “Install” — it lands in your app drawer' }
+        ]
+      },
+      androidSamsung: {
+        label: 'Android · Samsung Internet',
+        steps: [
+          { icon: 'menu', text: 'Open the browser menu (☰ at the bottom)' },
+          { icon: 'plus', text: 'Tap “Add page to” → “Home screen”' },
+          { icon: 'install', text: 'Tap “Add” to finish' }
+        ]
+      },
+      androidFirefox: {
+        label: 'Android · Firefox',
+        steps: [
+          { icon: 'dots', text: 'Tap the ⋮ menu in Firefox' },
+          { icon: 'install', text: 'Tap “Install” / “Add app to Home screen”' }
+        ]
+      },
+      macSafari: {
+        label: 'macOS · Safari',
+        steps: [
+          { icon: 'menu', text: 'With MCAQuest open, click “File” in the menu bar' },
+          { icon: 'plus', text: 'Click “Add to Dock…”' },
+          { icon: 'install', text: 'Click “Add” — MCAQuest opens from your Dock like any Mac app' }
+        ]
+      },
+      macBrowser: {
+        label: 'macOS · Chrome / Edge',
+        steps: [
+          { icon: 'install', text: 'Click the install icon at the right end of the address bar' },
+          { icon: 'dots', text: 'Or open the ⋮ / … menu → “Install MCAQuest…”' },
+          { icon: 'plus', text: 'Confirm — it opens in its own window and joins Launchpad' }
+        ]
+      },
+      desktopBrowser: {
+        label: 'Windows / Linux · Chrome / Edge',
+        steps: [
+          { icon: 'install', text: 'Click the install icon at the right end of the address bar' },
+          { icon: 'dots', text: 'Or open the ⋮ / … menu → “Install MCAQuest…” (Edge: Apps → “Install this site as an app”)' },
+          { icon: 'plus', text: 'Confirm — it gets its own window, taskbar / launcher entry' }
+        ]
+      },
+      desktopFirefox: {
+        label: 'Desktop · Firefox',
+        steps: [
+          { icon: 'compass', text: 'Firefox doesn’t install web apps — open MCAQuest in Chrome, Edge or Brave' },
+          { icon: 'install', text: 'Click the install icon in the address bar and confirm' }
+        ]
+      }
+    },
+    otherGroups: [
+      { label: 'Android', keys: ['androidChrome'] },
+      { label: 'iPhone / iPad', keys: ['ios'] },
+      { label: 'macOS', keys: ['macSafari', 'macBrowser'] },
+      { label: 'Windows', keys: ['desktopBrowser'] },
+      { label: 'Linux / Ubuntu', keys: ['desktopBrowser'] }
+    ]
+  },
   footer: {
     tagline: '— built for NIMCET, CUET PG & JMI MCA 2027 aspirants.',
     builtBy: 'Built by',

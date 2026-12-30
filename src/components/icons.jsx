@@ -34,3 +34,34 @@ export const IconList = () => (
 export const IconBack = () => (
   <svg {...props} width={24} height={24} strokeWidth={2}><path d="m15 18-6-6 6-6" /></svg>
 )
+export const IconInstall = () => (
+  <svg {...props}><path d="M12 3v10" /><path d="m8 9 4 4 4-4" /><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" /></svg>
+)
+
+export const IconShareIos = () => (
+  <svg {...props}><path d="M12 3v12" /><path d="m8 7 4-4 4 4" /><path d="M7 11H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" /></svg>
+)
+
+export const IconDots = () => (
+  <svg {...props}><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none" /></svg>
+)
+
+export const IconPlusSquare = () => (
+  <svg {...props}><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8" /><path d="M8 12h8" /></svg>
+)
+
+export const IconCompass = () => (
+  <svg {...props}><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5Z" /></svg>
+)
+
+export const IconMenuLines = () => (
+  <svg {...props}><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></svg>
+)
+
+export const IconOffline = () => (
+  <svg {...props}><path d="M5 12.5a7 7 0 0 1 11.6-5.3" /><path d="M19 12.5a7 7 0 0 1-.6 2.8" /><path d="M8.5 15.5a3.5 3.5 0 0 1 5-3.1" /><path d="M12 19h.01" /><path d="m3 3 18 18" /></svg>
+)
+
+export const IconExpand = () => (
+  <svg {...props}><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M16 3h3a2 2 0 0 1 2 2v3" /><path d="M8 21H5a2 2 0 0 1-2-2v-3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+)

@@ -12,6 +12,7 @@ import { TEXT } from './constants/text.js'
 import Hub from './components/Hub.jsx'
 import Home from './components/Home.jsx'
 import TabBar from './components/TabBar.jsx'
+import { InstallButton, InstallSheet, InstallFooterLink } from './components/InstallApp.jsx'
 import { IconBack } from './components/icons.jsx'
 import Subjects from './components/Subjects.jsx'
 import SubjectPage from './components/SubjectPage.jsx'
@@ -34,6 +35,7 @@ const NAV = [
 export default function App() {
   const [route, setRoute] = useState(() => parsePath())
   const [menuOpen, setMenuOpen] = useState(false)
+  const [installOpen, setInstallOpen] = useState(false)
   const [toastMsg, setToastMsg] = useState(null)
   const [theme, setTheme] = useState(currentTheme)
 
@@ -178,6 +180,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            <InstallButton onOpen={() => { setMenuOpen(false); setInstallOpen(true) }} />
             <button
               className="theme-toggle"
               onClick={() => setTheme(toggleTheme())}
@@ -233,6 +236,7 @@ export default function App() {
                   <div style={{ display: 'flex', gap: 18 }}>
                     {EXAM_LIST.map(exam => <a key={exam.id} href={makeHref(exam.id)('/')}>{exam.shortName}</a>)}
                     <a href={href('/setup/full')}>{TEXT.common.mockTest}</a>
+                    <InstallFooterLink onOpen={() => setInstallOpen(true)} />
                   </div>
                 </div>
               </footer>
@@ -240,6 +244,9 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
         {!inTest && !isHub && <TabBar routeKey={key} />}
+        <AnimatePresence>
+          {installOpen && <InstallSheet onClose={() => setInstallOpen(false)} />}
+        </AnimatePresence>
         <AnimatePresence>
           {toastMsg && (
             <motion.div
