@@ -23,7 +23,7 @@ export default function Home() {
     <main>
       <header className="hero container">
         <div className="hero-grid">
-          <motion.div variants={heroStagger} initial="hidden" animate="show">
+          <motion.div variants={heroStagger} initial={false} animate="show">
             <motion.div variants={heroItem}>
               <span className="hero-kicker"><span className="dot" /> {TEXT.home.kicker(EXAM.name, EXAM.fullName)}</span>
             </motion.div>
@@ -53,7 +53,7 @@ export default function Home() {
               </div>
               <div className="preview-body">
                 <aside className="preview-sidebar">
-                  <div className="preview-brand"><span>{TEXT.brand.mark}</span><span>{TEXT.brand.full}</span></div>
+                  <div className="preview-brand"><img src={TEXT.brand.logo} alt="" /><span>{TEXT.brand.full}</span></div>
                   <div className="preview-nav-label">{preview.workspace}</div>
                   <div className="preview-nav-item"><i /> {preview.overview}</div>
                   <div className="preview-nav-item active"><i /> {preview.mockTests}</div>

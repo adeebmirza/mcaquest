@@ -14,7 +14,7 @@ export default function Hub() {
   return (
     <main>
       <header className="hero container">
-        <motion.div className="hub-hero" variants={heroStagger} initial="hidden" animate="show">
+        <motion.div className="hub-hero" variants={heroStagger} initial={false} animate="show">
           <motion.div variants={heroItem}>
             <span className="hero-kicker"><span className="dot" /> {TEXT.hub.kicker}</span>
           </motion.div>

@@ -4,7 +4,8 @@ export const TEXT = {
     description: 'NIMCET & CUET PG (MCA) 2027 preparation — years of PYQs, full syllabus topic-wise practice, 20,000+ question bank and full-length mock tests with real marking schemes.'
   },
   brand: {
-    mark: 'M',
+    logo: '/intellihelper-logo.png',
+    logoAlt: 'IntelliHelper',
     name: 'MCA',
     accent: 'Forge',
     full: 'MCA Forge'
@@ -14,6 +15,7 @@ export const TEXT = {
     sun: '☀︎',
     moon: '☾',
     menu: '☰',
+    close: '✕',
     check: '✓',
     info: 'ℹ',
     star: '★',
@@ -54,6 +56,7 @@ export const TEXT = {
   },
   navigation: {
     menu: 'Menu',
+    closeMenu: 'Close menu',
     chooseExam: 'Choose exam',
     fullMock: '⚡ Full Mock Test',
     switchTheme: theme => `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`
@@ -280,7 +283,7 @@ export const TEXT = {
     title: 'Test setup',
     topicSubtitle: topic => `${topic.chapter.name} · ${topic.subject.name}`,
     chapterSubtitle: (chapter, topics) => `${chapter.subject.name} · ${topics} topics`,
-    subjectTitle: subject => `${subject.name} Test`,
+    subjectTitle: subject => `${subject} Test`,
     subjectSubtitle: chapters => `${chapters} chapters · full subject drill`,
     fullTitle: examName => `${examName} Full Mock Test`,
     fullSubtitle: (questions, duration, marks) => `The real paper — ${questions} questions, ${duration} minutes, ${marks} marks`,

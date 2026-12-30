@@ -122,7 +122,7 @@ export default function TestRunner() {
         <header className="exam-banner">
           <button className="exam-exit-btn" onClick={() => navigate(`/${examId}`)}>{TEXT.icons.back} <span>{TEXT.runner.back}</span></button>
           <div className="exam-identity">
-            <span className="exam-logo">{TEXT.brand.mark}</span>
+            <img className="exam-logo" src={TEXT.brand.logo} alt={TEXT.brand.logoAlt} />
             <div>
               <div className="exam-name">{exam.EXAM.name}</div>
               <div className="exam-session">{test.title}<span>{TEXT.runner.practiceSimulation}</span></div>

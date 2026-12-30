@@ -45,6 +45,22 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (!menuOpen) return
+    const onKey = e => { if (e.key === 'Escape') setMenuOpen(false) }
+    const onPointerDown = e => { if (!e.target.closest?.('.nav-inner')) setMenuOpen(false) }
+    const desktop = window.matchMedia('(min-width: 901px)')
+    const onDesktop = e => { if (e.matches) setMenuOpen(false) }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointerDown)
+    desktop.addEventListener('change', onDesktop)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointerDown)
+      desktop.removeEventListener('change', onDesktop)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
     let t
     const onToast = e => {
       setToastMsg(e.detail)
@@ -88,11 +104,17 @@ export default function App() {
         <nav className="nav">
           <div className="nav-inner">
             <a className="brand" href="#/">
-              <span className="brand-mark">{TEXT.brand.mark}</span>
+              <img className="brand-mark" src={TEXT.brand.logo} alt={TEXT.brand.logoAlt} />
               {TEXT.brand.name}<em>{TEXT.brand.accent}</em>
             </a>
-            <button className="nav-burger" onClick={() => setMenuOpen(o => !o)} aria-label={TEXT.navigation.menu}>{TEXT.icons.menu}</button>
-            <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
+            <button
+              className="nav-burger"
+              onClick={() => setMenuOpen(o => !o)}
+              aria-label={menuOpen ? TEXT.navigation.closeMenu : TEXT.navigation.menu}
+              aria-expanded={menuOpen}
+              aria-controls="nav-menu"
+            >{menuOpen ? TEXT.icons.close : TEXT.icons.menu}</button>
+            <div id="nav-menu" className={`nav-links ${menuOpen ? 'open' : ''}`}>
               {!inTest && !isHub && NAV.map(n => {
                 const active = key === n.key || (n.key === 'subjects' && (key === 'subject' || key === 'topic'))
                 return (
