@@ -202,7 +202,7 @@ export default function App() {
                       {TEXT.footer.builtBy}{' '}
                       <a href={SITE.maker.url} target="_blank" rel="noopener" style={{ color: 'var(--amber)' }}>{SITE.maker.name}</a>
                       {' · '}{TEXT.footer.uiBy}{' '}
-                      <a href={SITE.maker.url} target="_blank" rel="noopener" style={{ color: 'var(--amber)' }}>{SITE.maker.ui}</a>
+                      <a href={SITE.maker.uiUrl} target="_blank" rel="noopener" style={{ color: 'var(--amber)' }}>{SITE.maker.ui}</a>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 18 }}>

@@ -9,7 +9,8 @@ export const SITE = {
   maker: {
     name: 'IntelliHelper',
     url: 'https://intellihelper.in',
-    ui: 'IntelliHelper UI'
+    ui: 'IntelliHelper UI',
+    uiUrl: 'https://ui.intellihelper.in/'
   }
 }
 
@@ -105,6 +106,7 @@ export function siteJsonLd() {
       name: SITE.maker.name,
       url: SITE.maker.url,
       logo: `${SITE.url}/intellihelper-logo.png`,
+      sameAs: [SITE.maker.url, SITE.maker.uiUrl],
       description: `${SITE.maker.name} builds ${SITE.name} and the ${SITE.maker.ui} design system it uses.`
     },
     {
