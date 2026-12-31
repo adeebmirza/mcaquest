@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { EXAMS } from '../src/data/exams.js'
-import { SITE, pageSeo, headTags, absoluteUrl } from '../src/seo.js'
+import { EXAMS } from '../src/data/exams.ts'
+import { SITE, pageSeo, headTags, absoluteUrl } from '../src/seo.ts'
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
 const template = readFileSync(join(dist, 'index.html'), 'utf8')

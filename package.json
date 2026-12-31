@@ -1,23 +1,27 @@
 {
-  "name": "nimcet-prep",
+  "name": "mcaquest",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/seo-build.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/seo-build.mjs",
     "preview": "vite preview",
-    "deploy": "wrangler pages deploy --project-name=nimcet"
+    "deploy": "wrangler pages deploy --project-name=nimcet",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "framer-motion": "^15.0.3",
+    "framer-motion": "^15.0.4",
     "lenis": "^1.3.32",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "wrangler": "^4.177.0"
   }
 }
