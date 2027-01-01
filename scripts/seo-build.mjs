@@ -159,7 +159,7 @@ for (const exam of examList) {
 }
 llms.push('## Syllabus & subjects', '')
 for (const exam of examList) {
-  llms.push(`- [${examShortLabel(exam)} Syllabus 2027](${absoluteUrl(`/${exam.id}/syllabus`)}): official syllabus, exam pattern and marking scheme`)
+  llms.push(`- [${examShortLabel(exam)} Syllabus 2027](${absoluteUrl(`/${exam.id}/syllabus`)}): official syllabus, exam pattern, marking scheme and PYQ-based chapter-wise weightage`)
   llms.push(`- [${examShortLabel(exam)} Subjects & Chapters](${absoluteUrl(`/${exam.id}/subjects`)}): every subject, chapter and topic with practice-bank sizes`)
   for (const subject of exam.SUBJECTS) {
     llms.push(`- [${examShortLabel(exam)} ${subject.name}](${absoluteUrl(`/${exam.id}/subject/${subject.id}`)}): ${subject.blurb}`)

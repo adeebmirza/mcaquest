@@ -1,0 +1,27 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:mcaquest.vercel.app:skill:mcaquest-prep",
+      "displayName": "MCAQuest Exam Prep",
+      "type": "application/agent-skills+json",
+      "data": {
+        "name": "mcaquest-exam-prep",
+        "description": "Free preparation for NIMCET, CUET PG MCA and JMI MCA: topic-wise study notes, solved previous-year questions, practice banks and full-length CBT mock tests.",
+        "instructions": "Start with https://mcaquest.vercel.app/llms.txt for a machine-readable map of MCAQuest. Use the syllabus and subject pages to understand each exam, the topic notes for theory and worked examples, the year-wise PYQ pages for solved previous-year questions, and the mock tests for timed practice. All content is free and requires no login."
+      },
+      "description": "Study resource for NIMCET, CUET PG MCA and JMI MCA with topic notes, solved PYQs, unlimited practice and free timed mock tests.",
+      "capabilities": [
+        "StudyNotes",
+        "SolvedPYQs",
+        "TopicPractice",
+        "MockTests"
+      ],
+      "representativeQueries": [
+        "How do I prepare for NIMCET 2027?",
+        "Show me solved NIMCET previous year questions",
+        "Where can I find CUET PG MCA study notes and mock tests?"
+      ]
+    }
+  ]
+}

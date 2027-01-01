@@ -107,6 +107,15 @@ export interface ExamMeta {
   sections: ExamSection[]
 }
 
+export interface WeightInfo {
+  /** Share of total exam marks, 0–100, measured across archived PYQ papers */
+  pct: number
+  /** Average questions per paper across archived years */
+  perPaper: number
+  /** Total PYQs mapped to this area */
+  count: number
+}
+
 export interface ExamBundle {
   id: string
   shortName: string
@@ -126,6 +135,10 @@ export interface ExamBundle {
   pyqsOfYear(year: number | string, subject?: string): PyqQuestion[]
   pyqsOfTopic(topic: string): PyqQuestion[]
   pyqsOfSubject(subject: string): PyqQuestion[]
+  chapterWeight(cid: string): WeightInfo
+  topicWeight(tid: string): WeightInfo
+  subjectWeight(sid: string): WeightInfo
+  maxChapterPct: number
 }
 
 export type TestMode = 'topic' | 'chapter' | 'subject' | 'full' | 'pyq'

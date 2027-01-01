@@ -189,7 +189,7 @@ export const TEXT = {
     ]
   },
   examPattern: {
-    headers: ['Section', 'Questions', 'Marks / Q', 'Negative / Q', 'Section total'],
+    headers: ['Section', 'Questions', 'Marks / Q', 'Negative / Q', 'Section total', 'Share'],
     total: 'Total'
   },
   hub: {
@@ -406,6 +406,14 @@ export const TEXT = {
     patternTitle: 'Exam pattern',
     patternSummary: (mode: string, duration: number, negative: number) => `${mode} · ${duration} minutes · ${negative}% negative marking`,
     practiceSubject: (subject: string) => `Practice ${subject} →`,
+    weightTitle: 'Where the marks come from',
+    weightNote: ({ years, count }: { years: string; count: number }) => `The percentages below show each chapter's and topic's share of total exam marks, measured across the ${count} questions in our ${years} past-paper archive. Exam bodies don't publish official chapter-wise weightage, so treat these as study-priority proxies. Bars are scaled to the heaviest chapter; 0% means the area hasn't appeared in the archived papers yet.`,
+    shareOfExam: (pct: string) => `${pct} of exam`,
+    distCaption: (subject: string, years: string) => `Chapter share of ${subject} marks · ${years} papers`,
+    weightTooltip: (name: string, pct: string, years: string) => `${name} — ${pct} of total exam marks across ${years} papers`,
+    qPerPaper: (n: string) => `≈${n} Q/paper`,
+    pyqCount: (n: number) => `${n} PYQ${n === 1 ? '' : 's'}`,
+    notAsked: (years: string) => `Not asked in ${years} papers — still in the official syllabus.`,
     closingTitle: 'Know the syllabus. Now own it.',
     closingSubtitle: 'Every topic above has a deep practice bank with worked solutions. Start anywhere.',
     closingAction: 'Browse subjects & chapters'

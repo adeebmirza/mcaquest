@@ -178,7 +178,7 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
     case 'syllabus':
       return {
         title: `${short} Syllabus 2027 — Subject-wise Topics & Exam Pattern`,
-        description: `Complete ${name} syllabus: ${exam!.SUBJECTS.length} subjects, ${exam!.chapterCount} chapters and ${exam!.topicCount} topics, the official exam pattern and marking scheme, with practice links.`,
+        description: `Complete ${name} syllabus: ${exam!.SUBJECTS.length} subjects, ${exam!.chapterCount} chapters and ${exam!.topicCount} topics, the official exam pattern and marking scheme, plus PYQ-based chapter-wise weightage showing each topic's share of exam marks.`,
         path: `${homePath}/syllabus`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [

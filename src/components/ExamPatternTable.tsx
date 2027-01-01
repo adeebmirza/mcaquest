@@ -18,6 +18,12 @@ export default function ExamPatternTable({ exam }: { exam: ExamBundle }) {
               <td className="num" style={{ color: 'var(--green)' }}>{TEXT.common.positiveMarks(section.marks)}</td>
               <td className="num" style={{ color: 'var(--red)' }}>{TEXT.common.negativeMarks(section.neg)}</td>
               <td className="num">{section.total}</td>
+              <td className="num">
+                <span className="share-cell">
+                  <span className="share-bar" aria-hidden="true"><i style={{ width: `${(section.total / EXAM.totalMarks) * 100}%`, background: `var(--${subject.color})` }} /></span>
+                  {Math.round((section.total / EXAM.totalMarks) * 100)}%
+                </span>
+              </td>
             </tr>
           )
         })}
@@ -26,6 +32,7 @@ export default function ExamPatternTable({ exam }: { exam: ExamBundle }) {
           <td className="num"><strong>{EXAM.totalQuestions}</strong></td>
           <td></td><td></td>
           <td className="num" style={{ color: 'var(--amber)' }}><strong>{EXAM.totalMarks}</strong></td>
+          <td className="num"><strong>100%</strong></td>
         </tr>
       </tbody>
     </table>
