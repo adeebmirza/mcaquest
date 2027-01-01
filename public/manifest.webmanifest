@@ -16,7 +16,8 @@
   "icons": [
     { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     {
@@ -24,21 +25,21 @@
       "short_name": "Mock Test",
       "description": "Start a full-length CBT-style mock test",
       "url": "/nimcet/setup/full/",
-      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Previous Year Papers",
       "short_name": "PYQs",
       "description": "Solve previous year question papers",
       "url": "/nimcet/pyq/",
-      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Subjects & Topics",
       "short_name": "Subjects",
       "description": "Browse subjects, chapters and topics",
       "url": "/nimcet/subjects/",
-      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

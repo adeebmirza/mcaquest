@@ -1,4 +1,4 @@
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL = `mcaquest-shell-${VERSION}`
 const DOCS = `mcaquest-docs-${VERSION}`
 const ASSETS = `mcaquest-assets-${VERSION}`
