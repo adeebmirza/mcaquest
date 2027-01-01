@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import { session } from './session.ts'
 import { Glider, Magnetic, EASE } from './motion.tsx'
@@ -15,16 +15,17 @@ import Home from './components/Home.tsx'
 import TabBar from './components/TabBar.tsx'
 import { InstallButton, InstallSheet, InstallFooterLink } from './components/InstallApp.tsx'
 import { IconBack } from './components/icons.tsx'
-import Subjects from './components/Subjects.tsx'
-import SubjectPage from './components/SubjectPage.tsx'
+const Subjects = lazy(() => import('./components/Subjects.tsx'))
+const SubjectPage = lazy(() => import('./components/SubjectPage.tsx'))
 import TopicPage from './components/TopicPage.tsx'
-import PYQPage from './components/PYQPage.tsx'
-import SyllabusPage from './components/SyllabusPage.tsx'
-import NotesIndex from './components/NotesIndex.tsx'
+const PYQPage = lazy(() => import('./components/PYQPage.tsx'))
+const SyllabusPage = lazy(() => import('./components/SyllabusPage.tsx'))
+const NotesIndex = lazy(() => import('./components/NotesIndex.tsx'))
 import NotesPage from './components/NotesPage.tsx'
-import TestSetup from './components/TestSetup.tsx'
-import TestRunner from './components/TestRunner.tsx'
-import Results from './components/Results.tsx'
+const TestSetup = lazy(() => import('./components/TestSetup.tsx'))
+const TestRunner = lazy(() => import('./components/TestRunner.tsx'))
+const Results = lazy(() => import('./components/Results.tsx'))
+import NotFound from './components/NotFound.tsx'
 
 const EXAM_LIST = Object.values(EXAMS)
 const EXAM_HUE = Object.fromEntries(TEXT.hub.cards.map(c => [c.id, c.hue]))
@@ -138,9 +139,9 @@ export default function App() {
   else if (key === 'syllabus') page = <SyllabusPage />
   else if (key === 'notes') page = route.parts[1] ? <NotesPage key={`${ctxExamId}-${route.parts[1]}`} id={route.parts[1]} /> : <NotesIndex />
   else if (key === 'setup') page = <TestSetup key={`${ctxExamId}-${route.parts[1]}-${route.parts[2]}`} mode={(route.parts[1] || 'topic') as TestMode} id={route.parts[2]} />
-  else if (key === 'test') page = session.test ? <TestRunner /> : <Home />
-  else if (key === 'results') page = session.result ? <Results /> : <Home />
-  else page = <Home />
+  else if (key === 'test') page = session.test ? <TestRunner /> : <NotFound reason="no-test" />
+  else if (key === 'results') page = session.result ? <Results /> : <NotFound reason="no-result" />
+  else page = <NotFound />
 
   const inTest = key === 'test' && session.test
   const themeLabel = TEXT.navigation.switchTheme(theme)
@@ -228,7 +229,9 @@ export default function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: EASE }}
           >
-            {page}
+            <Suspense fallback={<main className="page container" aria-busy="true" />}>
+              {page}
+            </Suspense>
             {!inTest && (
               <footer className="footer">
                 <div className="container footer-inner">
@@ -246,6 +249,7 @@ export default function App() {
                     {EXAM_LIST.map(exam => <a key={exam.id} href={makeHref(exam.id)('/')}>{exam.shortName}</a>)}
                     <a href={href('/setup/full')}>{TEXT.common.mockTest}</a>
                     <InstallFooterLink onOpen={() => setInstallOpen(true)} />
+                    <a href="https://github.com/adeebmirza/mcaquest/issues" target="_blank" rel="noopener noreferrer">{isHub ? TEXT.footer.contact : TEXT.footer.reportIssue}</a>
                   </div>
                 </div>
               </footer>

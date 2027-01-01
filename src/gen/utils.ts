@@ -43,25 +43,33 @@ export function fmt(n: number) {
 const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', 'n': 'ⁿ', 'x': 'ˣ' }
 export const sup = (s: string | number) => String(s).split('').map(c => SUP[c] || c).join('')
 
+// A negative distractor is impossible when the answer is a count or other
+// non-negative quantity, e.g. "how many students" with an option of -3.
+const isPlainNumber = (s: string) => /^-?\d+(\.\d+)?$/.test(s.trim())
+export function impossibleNegative(correct: string, option: string) {
+  return isPlainNumber(correct) && isPlainNumber(option) && parseFloat(correct) >= 0 && parseFloat(option) < 0
+}
+
 // Build a 4-option MCQ. `correct` and `wrongs` are strings.
 // Deduplicates; pads numeric wrongs automatically when needed.
 export function mcq(rng: RNG, q: string, correct: string | number, wrongs: (string | number)[], sol: string, difficulty = 'Medium'): GeneratedQuestion {
   correct = String(correct)
   let pool: string[] = []
   for (const w of wrongs.map(String)) {
-    if (w !== correct && !pool.includes(w)) pool.push(w)
+    if (w !== correct && !pool.includes(w) && !impossibleNegative(correct, w)) pool.push(w)
   }
   let guard = 0
   while (pool.length < 3 && guard++ < 60) {
     const num = parseFloat(correct)
     let cand: string
     if (!isNaN(num) && /^-?\d+(\.\d+)?$/.test(correct)) {
-      const delta = (ri(rng, 1, 9)) * (chance(rng, 0.5) ? 1 : -1) * (Number.isInteger(num) ? 1 : 0.25)
+      const sign = num >= 0 && num <= 3 ? 1 : (chance(rng, 0.5) ? 1 : -1)
+      const delta = ri(rng, 1, 9) * sign * (Number.isInteger(num) ? 1 : 0.25)
       cand = fmt(num + delta)
     } else {
       cand = correct + '′'.repeat(pool.length + 1)
     }
-    if (cand !== correct && !pool.includes(cand)) pool.push(cand)
+    if (cand !== correct && !pool.includes(cand) && !impossibleNegative(correct, cand)) pool.push(cand)
   }
   pool = pool.slice(0, 3)
   const options = shuffle(rng, [correct, ...pool])
@@ -80,7 +88,11 @@ export const near = (rng: RNG, v: number, spread = 6) => {
   return [...set]
 }
 
-export const qKey = (q: GeneratedQuestion) => q.q + '||' + q.options.map(String).join('|')
+// Keyed on the question text plus its correct answer, so the same question with
+// reshuffled options counts as a duplicate, while questions that share a generic
+// stem (e.g. "Which of the following words is correctly spelled?") stay distinct.
+const norm = (s: unknown) => String(s).replace(/\s+/g, ' ').trim().toLowerCase()
+export const qKey = (q: GeneratedQuestion) => norm(q.q) + '||' + norm(q.options[q.answer])
 
 export function sampleUnique(gen: Generator, rng: RNG, n: number, maxTries = n * 40 + 200): GeneratedQuestion[] {
   const seen = new Set<string>()

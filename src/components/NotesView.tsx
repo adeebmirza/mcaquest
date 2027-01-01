@@ -56,7 +56,7 @@ export default function NotesView({ topicId }: { topicId: string }) {
       const md = await loadNote(topicId)
       if (!live) return
       if (!md) { setFailed(true); return }
-      setToc([...md.matchAll(/^## (.+)$/gm)].map(m => ({ title: m[1].trim(), id: slug(m[1]) })))
+      setToc([...md.matchAll(/^## (.+)$/gm)].map(m => ({ title: m[1].trim().replace(/^\d+[.)]\s+/, ''), id: slug(m[1]) })))
       const out = await renderNoteHtml(md)
       if (!live) return
       setHtml(out)

@@ -13,7 +13,7 @@ export const SUBJECTS: Subject[] = [
     marks: 12,
     negative: 3,
     weight: '600 / 1000 marks',
-    blurb: 'The rank-decider. 50 questions of 10+2 level mathematics carrying 62.5% of the total score.',
+    blurb: 'The rank-decider. 50 questions of 10+2 level mathematics carrying 60% of the total score.',
     chapters: [
       {
         id: 'set-theory', name: 'Set Theory & Functions', topics: [
@@ -207,7 +207,7 @@ export const EXAM: ExamMeta = {
   negativePct: 25,
   // NIMCET is traditionally held in the first half of June
   examDate: '2027-06-08T09:00:00+05:30',
-  dateLabel: 'June 8',
+  dateLabel: 'June 8 (expected)',
   heroDate: 'June 2027',
   conducting: 'NITs (rotating)',
   mode: 'Computer Based Test',

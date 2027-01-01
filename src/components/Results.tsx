@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { session, toast } from '../session.ts'
+import { session, startTest, toast } from '../session.ts'
 import { buildTest } from '../gen/index.ts'
 import { questionOutcome } from '../testRules.ts'
 import { formatDate } from '../format.ts'
@@ -36,8 +36,7 @@ export default function Results() {
   const retake = () => {
     const cfg = { ...config!, exam: examId, seed: Math.floor(Math.random() * 1e9), negative: test.negative }
     const fresh = buildTest(cfg)
-    session.test = fresh
-    session.config = cfg
+    startTest(fresh, cfg)
     navigate('/test')
   }
 

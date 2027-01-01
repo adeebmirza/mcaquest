@@ -1,5 +1,5 @@
 import { EXAMS } from './data/exams.ts'
-import type { ExamBundle, PageSeo, SeoRequest } from './types.ts'
+import type { ExamBundle, ExamMeta, PageSeo, SeoRequest } from './types.ts'
 
 export const SITE = {
   // Single source of truth for the production origin — change here if the domain differs.
@@ -33,6 +33,13 @@ function fitTitle(title: string, fallback: string) {
 
 export const absoluteUrl = (path: string) => `${SITE.url}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`
 
+// Avoid repeating the month when dateLabel already contains it, e.g. "March 2027 (expected)".
+function expectedDate(exam: ExamMeta) {
+  const { heroDate } = exam
+  const label = exam.dateLabel.replace(/\s*\(expected\)\s*/i, '').trim()
+  return label === heroDate ? heroDate : `${heroDate} (${label})`
+}
+
 export function examFaqs(exam: ExamBundle) {
   const { EXAM } = exam
   const sectionLine = EXAM.sections
@@ -41,7 +48,7 @@ export function examFaqs(exam: ExamBundle) {
   return [
     {
       q: `When is ${seoName(exam)} expected?`,
-      a: `${EXAM.name} is expected in ${EXAM.heroDate} (${EXAM.dateLabel}). ${EXAM.shortName === 'CUET PG' ? 'NTA conducts CUET PG; the MCA paper code is SCQP09.' : `It is conducted by ${EXAM.conducting}.`} Watch the official notification for the exact date and application window.`
+      a: `${EXAM.name} is expected in ${expectedDate(EXAM)}. ${EXAM.shortName === 'CUET PG' ? 'NTA conducts CUET PG; the MCA paper code is SCQP09.' : `It is conducted by ${EXAM.conducting}.`} Watch the official notification for the exact date and application window.`
     },
     {
       q: `What is the ${EXAM.name} exam pattern?`,

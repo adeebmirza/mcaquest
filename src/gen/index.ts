@@ -12,11 +12,39 @@ import { COMPUTER_BANK } from '../data/computerBank.ts'
 import { CAPACITIES } from '../data/capacities.ts'
 import { DEFAULT_EXAM, getExam } from '../data/exams.ts'
 import { testDuration } from '../testRules.ts'
-import { mulberry32, sampleUnique, shuffle, qKey, pick, mcq } from './utils.ts'
+import { mulberry32, sampleUnique, shuffle, qKey, pick, mcq, impossibleNegative } from './utils.ts'
 import { TEXT } from '../constants/text.ts'
 import type { CuratedBank, GeneratedQuestion, Generator, McqRow, Question, Test, TestConfig, TestQuestion, TopicWithContext } from '../types.ts'
 
 const mapBank = (rng: () => number, rows: McqRow[]) => rows.map(([q, a, w1, w2, w3, sol]) => mcq(rng, q, a, [w1, w2, w3], sol))
+
+// Final guard for every question in a test: drop negative distractors when the
+// correct answer is a non-negative number, and drop repeated stems.
+function cleanOptions<T extends GeneratedQuestion>(q: T): T {
+  const correct = String(q.options[q.answer])
+  if (!q.options.some(o => impossibleNegative(correct, String(o)))) return q
+  const used = new Set(q.options.map(String))
+  const options = q.options.map((o, i) => {
+    if (i === q.answer || !impossibleNegative(correct, String(o))) return o
+    let cand = Math.max(1, Math.round(Math.abs(parseFloat(String(o)))))
+    while (used.has(String(cand)) || String(cand) === correct) cand++
+    used.add(String(cand))
+    return String(cand)
+  })
+  return { ...q, options }
+}
+
+function dedupeQuestions<T extends GeneratedQuestion>(qs: T[]): T[] {
+  const seen = new Set<string>()
+  const out: T[] = []
+  for (const q of qs) {
+    const key = qKey(q)
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(cleanOptions(q))
+  }
+  return out
+}
 
 function buildCurated(examId: string, seed: number): Record<string, GeneratedQuestion[]> {
   const rng = mulberry32(seed)
@@ -193,7 +221,7 @@ export function buildTest(config: TestConfig): Test {
     mode: config.mode,
     durationMin: testDuration(examId, config, questions.length),
     negative: config.negative !== false,
-    questions: questions.map((q, i) => ({ ...q, id: i })) as TestQuestion[]
+    questions: dedupeQuestions(questions).map((q, i) => ({ ...q, id: i })) as TestQuestion[]
   }
 }
 

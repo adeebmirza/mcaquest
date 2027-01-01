@@ -17,7 +17,7 @@ export const JMI_SUBJECTS: Subject[] = [
     questions: 40,
     marks: 1,
     negative: 0.25,
-    weight: '40 / 100 marks',
+    weight: '40 / 100 marks (M54)',
     blurb: '40 questions of 10+2 mathematics — sets, algebra, trigonometry, coordinate geometry, calculus, vectors, probability, statistics and linear programming. The largest block alongside Computer.',
     chapters: [
       {
@@ -94,7 +94,7 @@ export const JMI_SUBJECTS: Subject[] = [
     questions: 40,
     marks: 1,
     negative: 0.25,
-    weight: '40 / 100 marks',
+    weight: '40 / 100 marks (M54)',
     blurb: '40 questions — data representation & digital logic, computer organization, C programming, data structures, operating systems, networking and security. C programming carries heavy weight.',
     chapters: [
       {
@@ -143,7 +143,7 @@ export const JMI_SUBJECTS: Subject[] = [
     questions: 10,
     marks: 1,
     negative: 0.25,
-    weight: '10 / 100 marks',
+    weight: '10 / 100 marks (M54)',
     blurb: '10 questions of series, coding, blood relations, direction sense, syllogisms, puzzles and figure reasoning — plus quantitative aptitude under the 2026 J-CAT pattern.',
     chapters: [
       {
@@ -195,7 +195,7 @@ export const JMI_SUBJECTS: Subject[] = [
     questions: 10,
     marks: 1,
     negative: 0.25,
-    weight: '10 / 100 marks',
+    weight: '10 / 100 marks (M54)',
     blurb: '10 questions of grammar (tenses, voice, narration), vocabulary, synonyms/antonyms, idioms and comprehension. Fast marks for the prepared.',
     chapters: [
       {
@@ -243,7 +243,7 @@ export const JMI_EXAM: ExamMeta = {
   markingLabel: 'real +1/−0.25 marking scheme',
   negativeRule: 'Real JMI rules: +1 per correct answer, −0.25 per wrong answer',
   seatLine: 'One MCA seat at Jamia Millia Islamia.',
-  patternNote: '100 questions for 100 marks in 90 minutes, offline on OMR. The classic M54 paper splits Mathematics 40% and Computer 40%, with Reasoning and English 10% each. From 2026-27 the test is renamed J-CAT (Jamia-Computing Aptitude Test) with roughly equal weight across five components — Quantitative Aptitude, Logical Reasoning & English, Computer Fundamentals, and Mathematics at NCERT class-X and class-XII level. Every wrong answer costs 0.25 marks.',
+  patternNote: '100 questions for 100 marks in 90 minutes, offline on OMR, with 0.25 marks lost per wrong answer. The M54 papers from 2022 to 2025 split Mathematics 40% and Computer 40%, with Reasoning and English 10% each, and the mock tests and subject weights on this site follow that split. The newer J-CAT (Jamia-Computing Aptitude Test) has been described as having roughly equal weight across five components: Quantitative Aptitude, Logical Reasoning and English, Computer Fundamentals, and Mathematics at NCERT class-X and class-XII level. Check the official JMI admission notice for the pattern that applies to your year.',
   pyqNote: 'Full papers for 2022–2025, transcribed from the scanned entrance papers with every answer independently solved and worked solutions written here. JMI does not publicly archive official answer keys. The 2026 paper is not freely available.',
   pyqPaperNotice: 'transcribed from the scanned entrance paper; every answer independently solved with a worked solution. JMI does not publicly archive official answer keys, so wording follows the paper and answers are best-effort verified.',
   sections: [

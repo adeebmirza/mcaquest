@@ -23,9 +23,16 @@ export default function Hub() {
           <motion.p className="hero-sub" variants={heroItem}>
             {TEXT.hub.subtitle}
           </motion.p>
+          <motion.ul className="hero-badges" variants={heroItem} aria-label={TEXT.hub.highlightsLabel}>
+            {TEXT.hub.highlights.map(h => <li key={h} className="hero-badge"><span aria-hidden="true">✓</span> {h}</li>)}
+          </motion.ul>
+          <motion.div className="hero-actions hub-actions" variants={heroItem}>
+            <a href="#exam-cards" className="btn btn-primary btn-lg" onClick={e => { e.preventDefault(); document.getElementById('exam-cards')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{TEXT.hub.pickExam}</a>
+            <a href={makeHref('nimcet')('/setup/full')} className="btn btn-ghost btn-lg">{TEXT.hub.quickMock}</a>
+          </motion.div>
         </motion.div>
 
-        <Stagger className="exam-cards" gap={0.12}>
+        <Stagger className="exam-cards" gap={0.12} id="exam-cards">
           {CARDS.map(c => {
             const bundle = EXAMS[c.id]
             const stats = bankStats(c.id)

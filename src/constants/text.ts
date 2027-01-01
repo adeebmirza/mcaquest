@@ -163,9 +163,19 @@ export const TEXT = {
       { label: 'Linux / Ubuntu', keys: ['desktopBrowser'] }
     ]
   },
+  notFound: {
+    missing: { title: 'Page not found', body: 'This link does not match any page on MCAQuest. Pick an exam and keep practising.' },
+    'no-test': { title: 'No test in progress', body: 'There is no saved test to resume on this device. Start a new mock or topic test instead.' },
+    'no-result': { title: 'No result to show', body: 'Results appear here after you submit a test on this device. Start a mock test to see your score and solutions.' },
+    fullMock: 'Take a full mock',
+    practice: 'Browse topics',
+    home: 'All exams'
+  },
   footer: {
     tagline: '— built for NIMCET, CUET PG & JMI MCA 2027 aspirants.',
     builtBy: 'Built by',
+    contact: 'Contact',
+    reportIssue: 'Report an issue',
     uiBy: 'UI powered by',
     disclaimer: 'Full PYQ papers: CUET PG verified against NTA official keys; NIMCET and JMI MCA transcribed from published papers with independently worked solutions. Not affiliated with the NITs, NTA or Jamia Millia Islamia.'
   },
@@ -183,6 +193,10 @@ export const TEXT = {
     total: 'Total'
   },
   hub: {
+    highlights: ['Free forever', 'No login needed', 'Works on any device'],
+    highlightsLabel: 'Why students use MCAQuest',
+    pickExam: 'Pick your exam',
+    quickMock: 'Start a NIMCET mock',
     kicker: 'NIMCET · CUET PG · JMI MCA — entrances 2027',
     title: 'MCA Entrance Exam Prep 2027.',
     titleAccent: 'Three entrances. One quest.',
@@ -434,7 +448,7 @@ export const TEXT = {
     takeFullMock: 'take a full mock.',
     configure: 'Configure your attempt',
     questions: 'Questions',
-    available: (maximum: number) => `Up to ${maximum} available for this target`,
+    available: (maximum: number) => `Up to ${maximum} questions per test (the exam length). The topic bank itself is larger, and every retake draws a fresh set.`,
     fewer: 'Fewer questions',
     more: 'More questions',
     quickPresets: 'Quick presets',
@@ -466,6 +480,7 @@ export const TEXT = {
     dropped: 'dropped · marks to all',
     figureAlt: (number: number) => `Question ${number} figure`,
     showAnswer: 'Show answer',
+    reportError: 'Report an error',
     solution: 'Solution · ',
     droppedLabel: 'Dropped · ',
     droppedExplanation: 'This question was officially dropped by the exam body; full marks were awarded to all candidates. Any option you pick scores here.',

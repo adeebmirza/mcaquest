@@ -91,7 +91,7 @@ function notesBody(exam, topic, section = 'notes') {
   const id = topic.id
   const md = readFileSync(join(root, 'src/notes/content', `${id}.md`), 'utf8')
   const html = noteTextHtml(md, m => marked.parse(m, { async: false }))
-  const toc = [...md.matchAll(/^## (.+)$/gm)].map(m => ({ title: m[1].trim(), id: slug(m[1]) }))
+  const toc = [...md.matchAll(/^## (.+)$/gm)].map(m => ({ title: m[1].trim().replace(/^\d+[.)]\s+/, ''), id: slug(m[1]) }))
   const dom = ssrGlobals(`http://localhost/${exam.id}/${section}/${id}/`)
   ssrSeed.current = { topic: id, html, toc }
   try {

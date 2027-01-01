@@ -40,37 +40,53 @@ const VOWEL_WORDS: [string, number][] = [['DAUGHTER', 3], ['COMPUTER', 3], ['EQU
 
 // ---------------- SETS ----------------
 const sets = (rng: RNG) => {
-  const v = ri(rng, 1, 5)
+  const v = ri(rng, 1, 7)
   if (v === 1) {
     const inter = ri(rng, 5, 20), aOnly = ri(rng, 8, 30), bOnly = ri(rng, 8, 30)
     const nA = aOnly + inter, nB = bOnly + inter, union = aOnly + bOnly + inter
     return mcq(rng, `In a survey, n(A) = ${nA}, n(B) = ${nB} and n(A ∩ B) = ${inter}. Find n(A ∪ B).`,
       union, [nA + nB, union - inter, inter],
-      `n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = ${nA} + ${nB} − ${inter} = ${union}.`)
+      `n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = ${nA} + ${nB} − ${inter} = ${union}.`, 'Easy')
   }
   if (v === 2) {
-    const U = ri(rng, 60, 120), nA = ri(rng, 20, 40), nB = ri(rng, 20, 40), inter = ri(rng, 5, 15)
-    const union = nA + nB - inter, neither = U - union
+    const nA = ri(rng, 20, 40), nB = ri(rng, 20, 40), inter = ri(rng, 5, 15)
+    const union = nA + nB - inter
+    const U = union + ri(rng, 5, 45), neither = U - union
     return mcq(rng, `In a group of ${U} students, ${nA} study Maths, ${nB} study Physics and ${inter} study both. How many study neither subject?`,
       neither, [union, U - nA - nB, neither + inter],
-      `Union = ${nA} + ${nB} − ${inter} = ${union}. Neither = ${U} − ${union} = ${neither}.`)
+      `Union = ${nA} + ${nB} − ${inter} = ${union}. Neither = ${U} − ${union} = ${neither}.`, 'Medium')
   }
   if (v === 3) {
     const n = ri(rng, 3, 9)
     return mcq(rng, `A set A has ${n} elements. How many elements are in the power set P(A)?`,
       2 ** n, [n * n, 2 * n, 2 ** n - 1],
-      `|P(A)| = 2ⁿ = 2^${n} = ${2 ** n}. (Proper subsets would be 2ⁿ − 1 = ${2 ** n - 1}.)`)
+      `|P(A)| = 2ⁿ = 2^${n} = ${2 ** n}. (Proper subsets would be 2ⁿ − 1 = ${2 ** n - 1}.)`, 'Easy')
   }
   if (v === 4) {
     const n = ri(rng, 3, 8)
     return mcq(rng, `How many proper subsets does a set with ${n} elements have?`,
       2 ** n - 1, [2 ** n, 2 ** n - 2, n * 2],
-      `Total subsets = 2^${n} = ${2 ** n}; excluding the set itself gives ${2 ** n - 1} proper subsets.`)
+      `Total subsets = 2^${n} = ${2 ** n}; excluding the set itself gives ${2 ** n - 1} proper subsets.`, 'Easy')
   }
-  const nA = ri(rng, 15, 45), inter = ri(rng, 4, 12)
-  return mcq(rng, `If n(A) = ${nA} and n(A ∩ B) = ${inter}, then the number of elements in A only (A − B) is:`,
-    nA - inter, [nA + inter, inter, nA - 2 * inter],
-    `n(A − B) = n(A) − n(A ∩ B) = ${nA} − ${inter} = ${nA - inter}.`)
+  if (v === 5) {
+    const nA = ri(rng, 15, 45), inter = ri(rng, 4, 12)
+    return mcq(rng, `If n(A) = ${nA} and n(A ∩ B) = ${inter}, then the number of elements in A only (A − B) is:`,
+      nA - inter, [nA + inter, inter, nA - 2 * inter],
+      `n(A − B) = n(A) − n(A ∩ B) = ${nA} − ${inter} = ${nA - inter}.`, 'Easy')
+  }
+  if (v === 6) {
+    const n = ri(rng, 2, 6)
+    return mcq(rng, `The number of subsets of a set with ${n} elements that contain at least one element is:`,
+      2 ** n - 1, [2 ** n, 2 ** n - 2, 2 * n],
+      `Total subsets = 2^${n} = ${2 ** n}. Excluding the empty subset leaves ${2 ** n} − 1 = ${2 ** n - 1}.`, 'Easy')
+  }
+  // Three-set inclusion-exclusion: ask for the union.
+  const a = ri(rng, 20, 40), b = ri(rng, 20, 40), c = ri(rng, 20, 40)
+  const ab = ri(rng, 5, 15), bc = ri(rng, 5, 15), ca = ri(rng, 5, 15), abc = ri(rng, 1, 4)
+  const union = a + b + c - ab - bc - ca + abc
+  return mcq(rng, `In a class, ${a} students like A, ${b} like B and ${c} like C. ${ab} like A and B, ${bc} like B and C, ${ca} like C and A, and ${abc} like all three. How many students like at least one of A, B or C?`,
+    union, [a + b + c - ab - bc - ca, union - abc, a + b + c],
+    `n(A ∪ B ∪ C) = n(A) + n(B) + n(C) − n(A ∩ B) − n(B ∩ C) − n(C ∩ A) + n(A ∩ B ∩ C) = ${a} + ${b} + ${c} − ${ab} − ${bc} − ${ca} + ${abc} = ${union}.`, 'Hard')
 }
 
 // ---------------- RELATIONS & FUNCTIONS ----------------

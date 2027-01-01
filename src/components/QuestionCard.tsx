@@ -9,6 +9,23 @@ import type { Question } from '../types.ts'
 
 const KEYS = TEXT.question.optionKeys
 
+// Opens a prefilled GitHub issue so mistakes can be reported without an account on this site.
+function reportUrl(examName: string, q: Question, index: number) {
+  const plain = (s: string) => s.replace(/<[^>]+>/g, '').trim()
+  const source = q.year ? `${examName} ${q.year}${q.n ? ` Q${q.n}` : ''}` : (q.topic || 'practice question')
+  const title = `Question error: ${source}`
+  const body = [
+    `Page: ${typeof location !== 'undefined' ? location.href : ''}`,
+    `Exam: ${examName}`,
+    `Source: ${source}`,
+    `Question ${index + 1}: ${plain(q.q)}`,
+    '',
+    'What is wrong?',
+    ''
+  ].join('\n')
+  return `https://github.com/adeebmirza/mcaquest/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`
+}
+
 // mode: 'browse' (click reveals answer + solution) | 'test' (select only) | 'review' (locked, shows outcome)
 interface QuestionCardProps {
   q: Question
@@ -119,6 +136,11 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
       )}
       {showOutcome && q.flag && (
         <div className="q-flag"><strong>{TEXT.question.sourceNote}</strong>{q.flag}</div>
+      )}
+      {(showOutcome || mode === 'test') && (
+        <div className="q-report">
+          <a href={reportUrl(exam.shortName, q, index)} target="_blank" rel="noopener noreferrer">{TEXT.question.reportError}</a>
+        </div>
       )}
       {mode === 'review' && sel == null && !q.dropped && (
         <div className="q-sol" style={{ borderLeftColor: 'var(--faint)' }}><strong>{TEXT.question.notAttempted}</strong>{TEXT.question.correctAnswer(KEYS[q.answer])}</div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { session, toast } from '../session.ts'
+import { session, toast, saveProgress, loadProgress, saveResult } from '../session.ts'
 import { analyze, questionMarks } from '../testRules.ts'
 import { formatTime } from '../format.ts'
 import { saveAttempt } from '../store.ts'
@@ -18,13 +18,15 @@ export default function TestRunner() {
   const { id: examId, exam } = useExam()
   const test = session.test!
   const total = test.durationMin * 60
-  const endRef = useRef(Date.now() + total * 1000)
+  // Restore answers, position and the running clock saved before a refresh.
+  const [saved] = useState(() => loadProgress())
+  const endRef = useRef(saved?.endAt ?? Date.now() + total * 1000)
   const submittedRef = useRef(false)
-  const [remaining, setRemaining] = useState(total)
-  const [answers, setAnswers] = useState<(number | null)[]>(() => test.questions.map(() => null))
-  const [marked, setMarked] = useState(() => new Set<number>())
-  const [visited, setVisited] = useState(() => new Set([0]))
-  const [idx, setIdx] = useState(0)
+  const [remaining, setRemaining] = useState(() => Math.max(0, Math.round((endRef.current - Date.now()) / 1000)))
+  const [answers, setAnswers] = useState<(number | null)[]>(() => saved?.answers ?? test.questions.map(() => null))
+  const [marked, setMarked] = useState(() => new Set<number>(saved?.marked ?? []))
+  const [visited, setVisited] = useState(() => new Set<number>(saved?.visited ?? [0]))
+  const [idx, setIdx] = useState(() => Math.max(0, Math.min(test.questions.length - 1, saved?.idx ?? 0)))
   const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
@@ -33,6 +35,11 @@ export default function TestRunner() {
     }, 1000)
     return () => clearInterval(id)
   }, [])
+
+  useEffect(() => {
+    if (submittedRef.current) return
+    saveProgress({ answers, marked: [...marked], visited: [...visited], idx, endAt: endRef.current })
+  }, [answers, marked, visited, idx])
 
   const finish = (auto: boolean) => {
     if (submittedRef.current) return
@@ -46,7 +53,7 @@ export default function TestRunner() {
       accuracy: analysis.accuracy, date,
       topicId: test.mode === 'topic' ? session.config?.id : undefined
     })
-    session.result = { test, answers, analysis, date, config: session.config }
+    saveResult({ test, answers, analysis, date, config: session.config })
     toast(auto ? TEXT.runner.autoSubmitted : TEXT.runner.attemptSaved)
     navigate('/results')
   }

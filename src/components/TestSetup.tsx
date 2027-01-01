@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useExam } from '../examContext.ts'
 import { buildTest, topicCapacity } from '../gen/index.ts'
 import { marksFor, questionMarks, testDuration } from '../testRules.ts'
-import { session, toast } from '../session.ts'
+import { startTest, toast } from '../session.ts'
 import { navigate } from '../router.ts'
 import { TEXT } from '../constants/text.ts'
 import type { PyqQuestion, Subject, TestMode } from '../types.ts'
@@ -92,8 +92,7 @@ export default function TestSetup({ mode, id }: { mode: TestMode; id?: string })
       const config = { exam: examId, mode, id, count: finalCount, negative, seed: Math.floor(Math.random() * 1e9), year: mode === 'pyq' ? Number(id) : undefined, pyqSubject: mode === 'pyq' ? pyqSubject : undefined }
       const test = buildTest(config)
       if (!test.questions.length) { setStarting(false); toast(TEXT.setup.buildFailed); return }
-      session.test = test
-      session.config = config
+      startTest(test, config)
       navigate('/test')
     }, 80)
   }
