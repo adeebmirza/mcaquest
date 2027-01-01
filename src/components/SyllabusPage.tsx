@@ -41,7 +41,7 @@ export default function SyllabusPage() {
           <div className="syl-grid">
             {s.chapters.map(ch => (
               <div key={ch.id} className="syl-chapter">
-                <h4>{ch.name}</h4>
+                <h3>{ch.name}</h3>
                 <ul>
                   {ch.topics.map(t => <li key={t.id}>{t.name}</li>)}
                 </ul>

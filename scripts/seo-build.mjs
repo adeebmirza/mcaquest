@@ -1,19 +1,42 @@
 import { mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import React from 'react'
+import { renderToString } from 'react-dom/server'
 import { marked } from 'marked'
 import { JSDOM } from 'jsdom'
+import { createServer } from 'vite'
 import { EXAMS } from '../src/data/exams.ts'
 import { SITE, pageSeo, headTags, absoluteUrl, examShortLabel } from '../src/seo.ts'
 import { noteTextHtml, slug } from '../src/notes/render.ts'
-import { TEXT } from '../src/constants/text.ts'
-
-// typesetNotesHtml walks text nodes with browser APIs; give Node a DOM.
-const { window } = new JSDOM('')
-globalThis.DOMParser = window.DOMParser
-globalThis.NodeFilter = window.NodeFilter
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+// The app renders against browser globals; jsdom stands in for them at build time.
+function ssrGlobals(url) {
+  const dom = new JSDOM('', { url })
+  const { window } = dom
+  window.matchMedia = q => ({ matches: false, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false } })
+  const g = (key, value) => Object.defineProperty(globalThis, key, { value, configurable: true, writable: true })
+  g('window', window)
+  g('document', window.document)
+  g('localStorage', window.localStorage)
+  g('location', window.location)
+  g('history', window.history)
+  g('navigator', window.navigator)
+  g('CustomEvent', window.CustomEvent)
+  g('DOMParser', window.DOMParser)
+  g('NodeFilter', window.NodeFilter)
+  g('matchMedia', window.matchMedia)
+  window.document.documentElement.dataset.theme = 'dark'
+  return dom
+}
+ssrGlobals('http://localhost/')
+
+const vite = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
+const { default: App } = await vite.ssrLoadModule('/src/App.tsx')
+const { ssrSeed } = await vite.ssrLoadModule('/src/components/NotesView.tsx')
+
 const noteIds = new Set(
   readdirSync(join(root, 'src/notes/content')).filter(f => f.endsWith('.md')).map(f => f.replace(/\.md$/, ''))
 )
@@ -28,15 +51,25 @@ for (const exam of Object.values(EXAMS)) {
   routes.push({ seo: pageSeo({ kind: 'syllabus', exam }), priority: '0.8' })
   routes.push({ seo: pageSeo({ kind: 'subjects', exam }), priority: '0.7' })
   routes.push({ seo: pageSeo({ kind: 'notes-index', exam }), priority: '0.8' })
+  // Prerendered so the route returns 200 (not 404) for crawlers and direct loads;
+  // noindex, so it stays out of the sitemap.
+  routes.push({ seo: pageSeo({ kind: 'setup', exam }), priority: '0.5', noSitemap: true })
   for (const subject of exam.SUBJECTS) {
     routes.push({ seo: pageSeo({ kind: 'subject', exam, subject }), priority: '0.7' })
     for (const chapter of subject.chapters) {
       for (const topic of chapter.topics) {
-        routes.push({ seo: pageSeo({ kind: 'topic', exam, topic: exam.getTopic(topic.id) }), priority: '0.6' })
-        if (hasNotes(topic.id)) routes.push({ seo: pageSeo({ kind: 'notes', exam, topic: exam.getTopic(topic.id) }), priority: '0.7', notes: { exam, topic: exam.getTopic(topic.id) } })
+        const t = exam.getTopic(topic.id)
+        // Topics with notes default to the notes tab — SSR the same seeded article
+        // so the tab paints at FCP instead of shifting in after a client-side load.
+        routes.push({ seo: pageSeo({ kind: 'topic', exam, topic: t }), priority: '0.6', notes: hasNotes(topic.id) ? { exam, topic: t, section: 'topic' } : undefined })
+        if (hasNotes(topic.id)) routes.push({ seo: pageSeo({ kind: 'notes', exam, topic: t }), priority: '0.7', notes: { exam, topic: t } })
       }
     }
   }
+  // The PYQ hub URL client-redirects to the latest paper (history.replaceState);
+  // prerender it with that paper's head so direct loads get 200 and crawlers see
+  // a canonical consolidating into the year URL. Kept out of the sitemap for the same reason.
+  routes.push({ seo: pageSeo({ kind: 'pyq', exam, year: exam.PYQ_YEARS[0] }), writePath: `/${exam.id}/pyq`, priority: '0.8', noSitemap: true })
   for (const year of exam.PYQ_YEARS) {
     routes.push({ seo: pageSeo({ kind: 'pyq', exam, year }), priority: '0.8' })
   }
@@ -52,52 +85,94 @@ const MANAGED = [
   /<script type="application\/ld\+json" data-seo="page">[\s\S]*?<\/script>\s*/
 ]
 
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
-// Mirrors NotesPage + NotesView markup so the client's first render lands on an
-// identical layout (no shift) and NotesView can seed its article from this DOM.
-function notesBody(exam, topic) {
+// Full-app SSR so the prerendered shell hydrates without mismatches and the
+// painted LCP node survives React's mount.
+function notesBody(exam, topic, section = 'notes') {
   const id = topic.id
   const md = readFileSync(join(root, 'src/notes/content', `${id}.md`), 'utf8')
-  const article = noteTextHtml(md, m => marked.parse(m, { async: false }))
-  const href = p => (p === '/' ? `/${exam.id}/` : `/${exam.id}${p.endsWith('/') ? p : `${p}/`}`)
-  const coveredBy = Object.values(EXAMS).filter(e => e.getTopic(id))
-  const siblings = exam.topicsOfSubject(topic.subject.id).filter(t => hasNotes(t.id))
-  const idx = siblings.findIndex(t => t.id === id)
-  const prev = idx > 0 ? siblings[idx - 1] : null
-  const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null
-  const pyqCount = exam.pyqsOfTopic(id).length
+  const html = noteTextHtml(md, m => marked.parse(m, { async: false }))
   const toc = [...md.matchAll(/^## (.+)$/gm)].map(m => ({ title: m[1].trim(), id: slug(m[1]) }))
-  const tocHtml = toc.length > 2
-    ? `<nav class="notes-toc" aria-label="${esc(TEXT.notes.toc)}"><div class="notes-toc-title">${esc(TEXT.notes.toc)}</div><ol>${toc.map(s => `<li><a href="#${s.id}">${esc(s.title)}</a></li>`).join('')}</ol></nav>`
-    : ''
-  return `<main class="page container hue-${topic.subject.color}">` +
-    `<div class="crumbs rise"><a href="${href('/')}">${esc(TEXT.common.home)}</a> <span>/</span> <a href="${href('/notes')}">${esc(TEXT.common.notes)}</a> <span>/</span> <a href="${href(`/subject/${topic.subject.id}`)}">${esc(topic.subject.short)}</a> <span>/</span> <span>${esc(topic.name)}</span></div>` +
-    `<div class="rise d1 page-head"><div style="flex:1;min-width:240px"><h1 class="page-title">${esc(TEXT.notes.pageTitle(topic.name, examShortLabel(exam)))}</h1><p class="page-sub">${esc(TEXT.notes.subtitle(topic.chapter.name, topic.subject.name))}</p><div class="subject-meta" style="margin-top:12px"><span class="chip accent">${esc(TEXT.notes.coverageChip(coveredBy.map(e => e.shortName).join(' · ')))}</span>${pyqCount > 0 ? `<span class="chip">${esc(TEXT.notes.pyqPatterns(pyqCount))}</span>` : ''}<span class="chip">${esc(TEXT.notes.formatChip)}</span></div></div><a href="${href(`/topic/${id}`)}" class="btn btn-primary">${esc(TEXT.notes.practiceCta)}</a></div>` +
-    `<div class="section rise d2" style="margin-top:26px"><div class="notes-wrap"><div class="notes-actions"><button class="btn btn-ghost btn-sm">${esc(TEXT.notes.readingMode)}</button><button class="btn btn-ghost btn-sm">${esc(TEXT.notes.downloadPdf)}</button></div>${tocHtml}<article class="notes" data-topic="${id}">${article}</article></div></div>` +
-    `<div class="notes-footer rise d3">${prev ? `<a href="${href(`/notes/${prev.id}`)}" class="btn btn-ghost">${TEXT.icons.back} ${esc(prev.name)}</a>` : '<span></span>'}<a href="${href('/notes')}" class="btn btn-ghost">${esc(TEXT.notes.allNotes)}</a>${next ? `<a href="${href(`/notes/${next.id}`)}" class="btn btn-ghost">${esc(next.name)} ${TEXT.icons.forward}</a>` : '<span></span>'}</div>` +
-    `</main>`
+  const dom = ssrGlobals(`http://localhost/${exam.id}/${section}/${id}/`)
+  ssrSeed.current = { topic: id, html, toc }
+  try {
+    return renderToString(React.createElement(App))
+  } finally {
+    ssrSeed.current = null
+    dom.window.close()
+  }
 }
 
 function renderRoute(seo, notes) {
   let html = template
   for (const re of MANAGED) html = html.replace(re, '')
   html = html.replace('</head>', `    ${headTags(seo)}\n  </head>`)
-  if (notes) html = html.replace('<div id="root"></div>', `<div id="root">${notesBody(notes.exam, notes.topic)}</div>`)
+  if (notes) html = html.replace('<div id="root"></div>', `<div id="root">${notesBody(notes.exam, notes.topic, notes.section)}</div>`)
   return html
 }
 
 const today = new Date().toISOString().slice(0, 10)
 const urls = []
-for (const { seo, priority, notes } of routes) {
-  const path = seo.path
+for (const { seo, priority, notes, noSitemap, writePath } of routes) {
+  const path = writePath || seo.path
   const file = path === '/' ? join(dist, 'index.html') : join(dist, path, 'index.html')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, renderRoute(seo, notes))
-  urls.push(`  <url>\n    <loc>${absoluteUrl(path)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority}</priority>\n  </url>`)
+  if (!noSitemap) urls.push(`  <url>\n    <loc>${absoluteUrl(path)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority}</priority>\n  </url>`)
 }
 
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`)
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`)
 
-console.log(`SEO build: ${routes.length} prerendered routes, sitemap.xml and robots.txt written`)
+// llms.txt (https://llmstxt.org): a markdown map of the site for AI assistants,
+// regenerated from the same exam data as the routes so it never drifts.
+const examList = Object.values(EXAMS)
+const totalNotes = examList.reduce((n, e) => n + e.allTopics().filter(t => hasNotes(t.id)).length, 0)
+const totalPyqs = examList.reduce((n, e) => n + e.PYQS.length, 0)
+const llms = [
+  `# ${SITE.name}`,
+  '',
+  `> Free preparation for NIMCET, CUET PG MCA and JMI MCA 2027: topic-wise study notes covering every previous-year question, ${totalPyqs}+ solved PYQs, unlimited practice questions and full-length CBT mock tests. No login, no paywall.`,
+  '',
+  `${SITE.name} covers the complete syllabus of three Indian MCA entrance exams — NIMCET (NIT Trichy), CUET PG MCA (NTA) and JMI MCA (Jamia Millia Islamia). Content is organised per exam: syllabus and exam pattern, subject/chapter/topic practice banks, ${totalNotes} topic-wise study notes, and year-wise solved previous-year papers. Every PYQ is tagged with its source year and question number, and each study note links to the exact PYQs it explains. Questions are either curated from official papers or generated parametrically with worked solutions. Built by ${SITE.maker.name} (${SITE.maker.url}).`,
+  '',
+  '## Exams',
+  ''
+]
+for (const exam of examList) {
+  llms.push(`- [${examShortLabel(exam)} 2027 Preparation](${absoluteUrl(`/${exam.id}`)}): ${exam.EXAM.name} hub — syllabus, study notes, PYQs ${exam.yearsLabel}, topic practice and free timed mock tests`)
+}
+llms.push('', '## Study notes', '')
+for (const exam of examList) {
+  llms.push(`### ${examShortLabel(exam)}`, '')
+  llms.push(`- [All ${examShortLabel(exam)} notes](${absoluteUrl(`/${exam.id}/notes`)}): index of every topic note with theory, formulas, tricks, solved examples and PYQ-pattern FAQs`)
+  for (const topic of exam.allTopics()) {
+    if (hasNotes(topic.id)) llms.push(`- [${topic.name} Notes](${absoluteUrl(`/${exam.id}/notes/${topic.id}`)}): ${topic.name} for ${examShortLabel(exam)} — concepts, formulas, solved examples and the PYQs they explain`)
+  }
+  llms.push('')
+}
+llms.push('## Previous year question papers', '')
+for (const exam of examList) {
+  llms.push(`### ${examShortLabel(exam)}`, '')
+  for (const year of exam.PYQ_YEARS) {
+    llms.push(`- [${examShortLabel(exam)} ${year} Paper](${absoluteUrl(`/${exam.id}/pyq/${year}`)}): ${exam.pyqsOfYear(year).length} questions with answers and worked solutions, tagged by subject and topic`)
+  }
+  llms.push('')
+}
+llms.push('## Syllabus & subjects', '')
+for (const exam of examList) {
+  llms.push(`- [${examShortLabel(exam)} Syllabus 2027](${absoluteUrl(`/${exam.id}/syllabus`)}): official syllabus, exam pattern and marking scheme`)
+  llms.push(`- [${examShortLabel(exam)} Subjects & Chapters](${absoluteUrl(`/${exam.id}/subjects`)}): every subject, chapter and topic with practice-bank sizes`)
+  for (const subject of exam.SUBJECTS) {
+    llms.push(`- [${examShortLabel(exam)} ${subject.name}](${absoluteUrl(`/${exam.id}/subject/${subject.id}`)}): ${subject.blurb}`)
+  }
+}
+llms.push('')
+writeFileSync(join(dist, 'llms.txt'), llms.join('\n'))
+
+// Explicit allow rules for AI search/assistant crawlers so intent is unambiguous
+// even if defaults change; the wildcard group already covers everything else.
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'Bytespider', 'CCBot', 'cohere-ai', 'Meta-ExternalAgent', 'Diffbot', 'YouBot', 'Mistralai-User']
+const robots = `User-agent: *\nAllow: /\n\n${AI_BOTS.map(b => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nSitemap: ${SITE.url}/sitemap.xml\n`
+writeFileSync(join(dist, 'robots.txt'), robots)
+
+await vite.close()
+console.log(`SEO build: ${routes.length} prerendered routes, sitemap.xml, robots.txt and llms.txt written`)

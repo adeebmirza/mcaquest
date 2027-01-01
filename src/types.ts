@@ -234,6 +234,7 @@ export interface PageSeo {
   path: string
   robots: string
   jsonld: Record<string, unknown>[]
+  ogType?: 'website' | 'article'
 }
 
 export interface SeoRequest {

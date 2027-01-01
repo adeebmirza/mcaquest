@@ -3,7 +3,7 @@ import type { ExamBundle, PageSeo, SeoRequest } from './types.ts'
 
 export const SITE = {
   // Single source of truth for the production origin — change here if the domain differs.
-  url: 'https://mcaquest.in',
+  url: 'https://mcaquest.vercel.app',
   name: 'MCAQuest',
   tagline: 'NIMCET, CUET PG & JMI MCA 2027 prep — PYQs, topic practice and free CBT mock tests',
   ogImage: '/og-image.jpg',
@@ -23,6 +23,13 @@ const SEO_NAME: Record<string, string> = {
 
 export const seoName = (exam: ExamBundle) => SEO_NAME[exam.id] || exam.EXAM.name
 export const examShortLabel = (exam: ExamBundle) => seoName(exam).replace(' 2027', '')
+
+// Keep SERP titles ≤60 chars where possible; brand short titles so they don't look bare.
+function fitTitle(title: string, fallback: string) {
+  let t = title.length <= 60 ? title : fallback
+  if (t.length < 40) t += ` | ${SITE.name}`
+  return t
+}
 
 export const absoluteUrl = (path: string) => `${SITE.url}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`
 
@@ -135,7 +142,7 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
     case 'hub':
       return {
         title: 'MCAQuest — NIMCET, CUET PG & JMI MCA 2027 Prep, PYQs & Mocks',
-        description: 'Free 2027 prep for NIMCET, CUET PG MCA (SCQP09) and JMI MCA: year-wise previous-year questions with solutions, syllabus-mapped topic banks and full-length CBT mock tests. No login.',
+        description: 'Free NIMCET, CUET PG MCA & JMI MCA 2027 prep: solved previous-year papers, topic-wise practice banks and full-length CBT mock tests. No login needed.',
         path: '/',
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -155,8 +162,8 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
       }
     case 'home':
       return {
-        title: `${name} Preparation — Free Mock Tests, PYQs & Syllabus`,
-        description: `Prepare for ${name} with ${exam!.PYQ_YEARS.length} years of solved previous-year papers (${exam!.yearsLabel}), a syllabus-mapped question bank and free full-length mock tests with the real marking scheme. No signup.`,
+        title: `${name} Preparation — Free Mocks, PYQs & Syllabus`,
+        description: `${name} prep: ${exam!.PYQ_YEARS.length} years of solved PYQs, a syllabus-mapped topic bank and free full-length mocks with the real marking scheme. No signup.`,
         path: homePath,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [webPage({ name: `${name} Preparation`, description: SITE.tagline, path: homePath }), breadcrumb(crumbs), faqPage(exam!)]
@@ -164,7 +171,7 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
     case 'syllabus':
       return {
         title: `${short} Syllabus 2027 — Subject-wise Topics & Exam Pattern`,
-        description: `Complete ${name} syllabus: ${exam!.SUBJECTS.length} subjects, ${exam!.chapterCount} chapters and ${exam!.topicCount} topics with the official exam pattern, marking scheme and topic-wise practice links.`,
+        description: `Complete ${name} syllabus: ${exam!.SUBJECTS.length} subjects, ${exam!.chapterCount} chapters and ${exam!.topicCount} topics, the official exam pattern and marking scheme, with practice links.`,
         path: `${homePath}/syllabus`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -175,7 +182,7 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
     case 'subjects':
       return {
         title: `${short} 2027 Subjects & Chapters — Topic-wise Practice`,
-        description: `All ${name} subjects and chapters with topic-wise practice banks, worked solutions and previous-year question counts. Drill any topic for free.`,
+        description: `All ${name} subjects and chapters with topic-wise practice banks, worked solutions and PYQ counts. Drill any topic for free.`,
         path: `${homePath}/subjects`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -185,8 +192,8 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
       }
     case 'subject':
       return {
-        title: `${short} ${subject!.name} Questions — Practice & PYQs`,
-        description: `${subject!.name} practice for ${name}: chapter-wise topic banks with worked solutions plus every previous-year question from this subject. Free, no login.`,
+        title: fitTitle(`${short} ${subject!.name} Questions & PYQs`, `${short} ${subject!.name} PYQs`),
+        description: `${subject!.name} practice for ${name}: topic banks with worked solutions plus every PYQ from this subject. Free, no login.`,
         path: `${homePath}/subject/${subject!.id}`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -196,8 +203,8 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
       }
     case 'topic':
       return {
-        title: `${topic!.name} — ${short} Questions with Solutions`,
-        description: `Practice ${topic!.name} for ${name} (${topic!.chapter.name}, ${topic!.subject.name}): generated practice questions with worked solutions plus actual previous-year questions from this topic.`,
+        title: fitTitle(`${topic!.name} Questions — ${short}`, `${topic!.name} — ${short}`),
+        description: `Practice ${topic!.name} for ${name}: solved practice questions plus every PYQ from this topic. Free, no login.`,
         path: `${homePath}/topic/${topic!.id}`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -207,10 +214,11 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
       }
     case 'notes':
       return {
-        title: `${topic!.name} Notes — ${short} 2027 Theory, Tricks & Solved Examples`,
-        description: `Complete ${topic!.name} notes for ${name}: full theory, formulas, shortcut tricks, worked examples and FAQs covering every previous-year question pattern. Free, no login.`,
+        title: fitTitle(`${topic!.name} Notes — ${short} 2027`, `${topic!.name} Notes — ${short}`),
+        description: `${topic!.name} notes for ${name}: theory, formulas, tricks, solved examples and PYQ-pattern FAQs. Free, no login.`,
         path: `${homePath}/notes/${topic!.id}`,
         robots: 'index,follow,max-image-preview:large',
+        ogType: 'article',
         jsonld: [
           webPage({ name: `${topic!.name} Notes — ${short}`, description: `${topic!.name} study notes with theory, tricks, solved examples and PYQ-pattern FAQs for ${name}.`, path: `${homePath}/notes/${topic!.id}`, type: 'LearningResource' }),
           breadcrumb([...crumbs, { name: 'Notes', path: `${homePath}/notes` }, { name: topic!.subject.name, path: `${homePath}/subject/${topic!.subject.id}` }, { name: topic!.name, path: `${homePath}/notes/${topic!.id}` }])
@@ -218,8 +226,8 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
       }
     case 'notes-index':
       return {
-        title: `${short} 2027 Study Notes — Topic-wise Theory, Tricks & Examples`,
-        description: `Free topic-wise study notes for ${name}: complete theory, shortcut tricks, solved examples and PYQ-pattern FAQs for every computer science topic. Read, then practice.`,
+        title: `${short} 2027 Study Notes — Theory, Tricks & Examples`,
+        description: `Free topic-wise notes for ${name}: theory, shortcut tricks, solved examples and PYQ-pattern FAQs for every topic. Read, then practice.`,
         path: `${homePath}/notes`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -232,7 +240,7 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
       const suffix = exam!.id === 'cuet' ? ' (SCQP09)' : ''
       return {
         title: `${short} ${year} Question Paper with Solutions${suffix}`,
-        description: `All ${count} questions from the ${short} ${year} MCA entrance paper with answers and worked solutions, labelled by subject and topic. Attempt it as a free timed test.`,
+        description: `All ${count} ${short} ${year} MCA entrance questions with answers and worked solutions, tagged by subject and topic. Try it as a free timed test.`,
         path: `${homePath}/pyq/${year}`,
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
@@ -269,7 +277,7 @@ export function headTags(seo: PageSeo) {
     `<meta name="description" content="${esc(seo.description)}" />`,
     `<meta name="robots" content="${seo.robots}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${seo.ogType || 'website'}" />`,
     `<meta property="og:site_name" content="${SITE.name}" />`,
     `<meta property="og:title" content="${esc(seo.title)}" />`,
     `<meta property="og:description" content="${esc(seo.description)}" />`,
@@ -311,7 +319,7 @@ export function applySeo(seo: PageSeo) {
     document.head.appendChild(canonical)
   }
   canonical.href = url
-  setMeta('property', 'og:type', 'website')
+  setMeta('property', 'og:type', seo.ogType || 'website')
   setMeta('property', 'og:site_name', SITE.name)
   setMeta('property', 'og:title', seo.title)
   setMeta('property', 'og:description', seo.description)

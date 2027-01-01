@@ -12,18 +12,22 @@ import { TEXT } from '../constants/text.ts'
 
 interface Section { title: string; id: string }
 
-// Captured at module evaluation, before createRoot replaces the prerendered shell.
+// Captured at module evaluation, before React mounts against the prerendered shell.
 const prerendered = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('article.notes[data-topic]') : null
 const seedTopic = prerendered?.dataset.topic ?? null
 const seedHtml = prerendered?.innerHTML ?? null
-const seedHeight = prerendered?.getBoundingClientRect().height ?? 0
 const seedToc: Section[] = [...(prerendered?.closest('.notes-wrap')?.querySelectorAll<HTMLAnchorElement>('.notes-toc a[href^="#"]') ?? [])]
   .map(a => ({ title: (a.textContent ?? '').trim(), id: a.getAttribute('href')!.slice(1) }))
 
+// Build-time seed: seo-build sets this per route before renderToString so the
+// prerendered article and TOC match what the client hydrates.
+export const ssrSeed: { current: { topic: string, html: string, toc: Section[] } | null } = { current: null }
+
 export default function NotesView({ topicId }: { topicId: string }) {
   const { exam } = useExam()
-  const [html, setHtml] = useState<string | null>(null)
-  const [toc, setToc] = useState<Section[]>(() => (seedTopic === topicId ? seedToc : []))
+  const buildSeed = ssrSeed.current?.topic === topicId ? ssrSeed.current : null
+  const [html, setHtml] = useState<string | null>(() => buildSeed?.html ?? (seedTopic === topicId ? seedHtml : null))
+  const [toc, setToc] = useState<Section[]>(() => buildSeed?.toc ?? (seedTopic === topicId ? seedToc : []))
   const [failed, setFailed] = useState(false)
   const [cite, setCite] = useState<PyqRef | null>(null)
   const [readerOpen, setReaderOpen] = useState(false)
@@ -41,17 +45,13 @@ export default function NotesView({ topicId }: { topicId: string }) {
     let live = true
     const seeded = seededRef.current
     seededRef.current = false
-    if (!seeded) { setHtml(null); setToc([]) }
     setFailed(false)
     setCite(null)
     setReaderOpen(false)
     setPdfError(false)
-    if (seeded) {
-      // One tick late so the first commit stays cheap: the heavy article DOM must
-      // not block the paint that LCP attributes to the page headline.
-      const t = setTimeout(() => { if (live) setHtml(seedHtml) }, 0)
-      return () => { live = false; clearTimeout(t) }
-    }
+    if (seeded) return
+    setHtml(null)
+    setToc([])
     ;(async () => {
       const md = await loadNote(topicId)
       if (!live) return
@@ -119,7 +119,7 @@ export default function NotesView({ topicId }: { topicId: string }) {
         </nav>
       )}
       {html === null ? (
-        <div className="notes-skeleton" style={seedHeight ? { minHeight: seedHeight } : undefined} aria-label={TEXT.notes.loading}>
+        <div className="notes-skeleton" aria-label={TEXT.notes.loading}>
           <div className="sk-line w60" /><div className="sk-line w90" /><div className="sk-line w80" />
           <div className="sk-block" /><div className="sk-line w90" /><div className="sk-line w70" />
         </div>

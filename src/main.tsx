@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { migrateLegacyHash, interceptLinkClicks } from './router.ts'
 import { initPwa } from './pwa.ts'
@@ -7,4 +7,7 @@ import './styles.css'
 initPwa()
 migrateLegacyHash()
 interceptLinkClicks()
-createRoot(document.getElementById('root')!).render(<App />)
+const container = document.getElementById('root')!
+// Prerendered notes routes hydrate in place so the painted LCP node survives.
+if (container.childElementCount > 0) hydrateRoot(container, <App />)
+else createRoot(container).render(<App />)

@@ -1,17 +1,15 @@
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `mcaquest-shell-${VERSION}`
 const DOCS = `mcaquest-docs-${VERSION}`
 const ASSETS = `mcaquest-assets-${VERSION}`
 const KEEP = new Set([SHELL, DOCS, ASSETS])
 
+// Keep install-time precache tiny: heavy icons are runtime-cached on demand so
+// they never compete with first paint for bandwidth.
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
-  '/favicon-32.png',
-  '/favicon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-512.png',
-  '/apple-touch-icon.png'
+  '/favicon-32.png'
 ]
 
 const DOC_LIMIT = 80

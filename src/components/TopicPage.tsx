@@ -3,10 +3,14 @@ import { useExam } from '../examContext.ts'
 import { getTopicQuestions, topicCapacityLabel } from '../gen/index.ts'
 import { hasNotes } from '../notes/index.ts'
 import QuestionCard from './QuestionCard.tsx'
-import NotesView from './NotesView.tsx'
+import NotesView, { ssrSeed } from './NotesView.tsx'
 import { Glider } from '../motion.tsx'
 import { TEXT } from '../constants/text.ts'
 import { examShortLabel } from '../seo.ts'
+
+// Prerendered topic shells must hydrate with the same question set the SSR used;
+// client-only mounts keep the fresh per-visit seed.
+const prerenderedTopic = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('article.notes[data-topic]')?.dataset.topic : null
 
 export default function TopicPage({ id }: { id: string }) {
   const { id: examId, exam, href } = useExam()
@@ -14,7 +18,11 @@ export default function TopicPage({ id }: { id: string }) {
   const notesAvailable = hasNotes(id)
   const [tab, setTab] = useState<'notes' | 'practice' | 'pyq'>(notesAvailable ? 'notes' : 'practice')
   const [batch, setBatch] = useState(0)
-  const [questions, setQuestions] = useState(() => topic ? getTopicQuestions(examId, id, 10, (Date.now() % 100000) + 1) : [])
+  const [questions, setQuestions] = useState(() => {
+    if (!topic) return []
+    const seeded = ssrSeed.current?.topic === id || prerenderedTopic === id
+    return getTopicQuestions(examId, id, 10, seeded ? 424242 : (Date.now() % 100000) + 1)
+  })
   const [loading, setLoading] = useState(false)
 
   if (!topic) return <main className="page container"><div className="empty"><div className="big">{TEXT.icons.empty}</div>{TEXT.topic.notFound} <a href={href('/subjects')} style={{ color: 'var(--amber)' }}>{TEXT.common.backToSubjects}</a></div></main>

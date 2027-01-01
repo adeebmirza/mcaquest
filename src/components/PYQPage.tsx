@@ -30,6 +30,20 @@ export default function PYQPage({ initialYear }: { initialYear?: string | null }
     return l
   }, [exam, year, subject, search])
 
+  // Render in batches so a 100-question paper doesn't block first paint in one mount.
+  // The first rAF callback can run in the same frame as the mount (before first paint),
+  // so growth is nested two frames deep — batches never delay first contentful paint.
+  const [visible, setVisible] = useState(() => (hashN ? Math.max(5, hashN + 1) : 5))
+  useEffect(() => { setVisible(hashN ? Math.max(5, hashN + 1) : 5) }, [list, hashN])
+  useEffect(() => {
+    if (visible >= list.length) return
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setVisible(v => Math.min(v + 15, list.length)))
+    })
+    return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
+  }, [visible, list.length])
+
   const yearItems = exam.pyqsOfYear(year)
   const verifiedCount = yearItems.filter(p => p.src === 'verified').length
   const paperCount = yearItems.filter(p => p.src === 'paper').length
@@ -99,7 +113,7 @@ export default function PYQPage({ initialYear }: { initialYear?: string | null }
         {list.length === 0 ? (
           <div className="empty"><div className="big">{TEXT.icons.search}</div>{TEXT.pyq.empty}</div>
         ) : (
-          list.map((q, i) => (
+          list.slice(0, visible).map((q, i) => (
             <div key={q.id} id={`q-${q.n}`} className={`q-anchor ${q.n === hashN ? 'q-deeplink' : ''}`}>
               <QuestionCard q={q} index={i} mode="browse" startRevealed={q.n === hashN} hueClass={`hue-${exam.getSubject(q.subject)?.color || 'amber'}`} />
             </div>

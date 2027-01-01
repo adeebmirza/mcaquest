@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/seo-build.mjs",
+    "build": "node scripts/capacities.mjs && tsc --noEmit && vite build && node scripts/seo-build.mjs",
     "preview": "vite preview",
     "deploy": "wrangler pages deploy --project-name=nimcet",
     "typecheck": "tsc --noEmit"

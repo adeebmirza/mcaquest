@@ -37,7 +37,9 @@ function platformKey({ os, browser }: ReturnType<typeof platformInfo>) {
 
 export function InstallButton({ onOpen }: { onOpen: () => void }) {
   const { hidden } = usePwaState()
-  if (hidden) return null
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  if (!mounted || hidden) return null
   return (
     <button
       className="install-btn"
@@ -53,7 +55,9 @@ export function InstallButton({ onOpen }: { onOpen: () => void }) {
 
 export function InstallFooterLink({ onOpen }: { onOpen: () => void }) {
   const { hidden } = usePwaState()
-  if (hidden) return null
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  if (!mounted || hidden) return null
   return <button className="footer-install" onClick={onOpen}>{TEXT.install.footerLink}</button>
 }
 

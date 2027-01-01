@@ -198,6 +198,7 @@ export default function App() {
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={theme}
+                  suppressHydrationWarning
                   initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
                   animate={{ rotate: 0, opacity: 1, scale: 1 }}
                   exit={{ rotate: 90, opacity: 0, scale: 0.5 }}
@@ -219,10 +220,10 @@ export default function App() {
           )}
         </nav>
         )}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={route.path}
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: EASE }}

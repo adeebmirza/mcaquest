@@ -9,6 +9,7 @@ import { CUET_OS_GENS, CUET_OS_BANK } from './cuetOS.ts'
 import { CUET_DIGITAL_GENS, CUET_DIGITAL_BANK } from './cuetDigital.ts'
 import { JMI_GENS as JMI_EXTRA_GENS, JMI_BANK } from './jmi.ts'
 import { COMPUTER_BANK } from '../data/computerBank.ts'
+import { CAPACITIES } from '../data/capacities.ts'
 import { DEFAULT_EXAM, getExam } from '../data/exams.ts'
 import { testDuration } from '../testRules.ts'
 import { mulberry32, sampleUnique, shuffle, qKey, pick, mcq } from './utils.ts'
@@ -93,6 +94,9 @@ const capCache: Record<string, number> = {}
 export function topicCapacity(examId: string, id: string): number {
   const key = `${examId}:${id}`
   if (capCache[key] != null) return capCache[key]
+  // Precomputed at build time (scripts/capacities.mjs); probe is the dev/fallback path.
+  const pre = CAPACITIES[key]
+  if (pre != null) return (capCache[key] = pre)
   const pool = curatedPool(examId, id).length
   if (!GENS[examId]?.[id]) return (capCache[key] = pool)
   const probe = sampleUnique(GENS[examId][id], mulberry32(987654), 400, 3000).length

@@ -31,7 +31,7 @@ export default function Subjects() {
               onMouseMove={spotlight}
             >
               <div className="subject-icon">{s.icon}</div>
-              <h3>{s.name}</h3>
+              <h2>{s.name}</h2>
               <p className="blurb">{s.blurb}</p>
               <div className="subject-meta">
                 <span className="chip accent">{TEXT.common.chapterTopicCount(s.chapters.length, ts.length)}</span>
