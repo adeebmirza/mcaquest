@@ -46,7 +46,7 @@ I = ∫ₐᵇ (a+b−x)f(a+b−x)dx = ∫ₐᵇ (a+b−x)f(x)dx. Add to the orig
 2I = (a+b)∫ₐᵇ f(x)dx ⇒ **I = ((a+b)/2)∫ₐᵇ f(x)dx**. The x-weight is replaced by the interval's midpoint — memorize this exact result.
 
 **Example 3 (CUET 2024 Q44, items A and B):**
-- A. ∫₀^(π/2) sin⁴x/(sin⁴x + cos⁴x)dx. King (x → π/2 − x) swaps sin ↔ cos: I = ∫cos⁴/(sin⁴+cos⁴). Adding: 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ **I = π/4**.
+- A. ∫₀^(π/2) sin⁴x/(sin⁴x + cos⁴x)dx. King (x → π/2 − x) swaps sin ↔ cos: I = ∫(cos⁴x)/(sin⁴x + cos⁴x) dx. Adding: 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ **I = π/4**.
 - B. ∫(π/6 to π/3) dx/(1 + √tan x). Limits sum to π/2; King gives I = ∫√tan x/(1 + √tan x)dx (since tan(π/2−x) = cot x). Adding: 2I = π/3 − π/6 = π/6 ⇒ **I = π/12**.
 
 > **Remember:** The signature of a King question: a fraction whose denominator is symmetric (f(x) + f(a+b−x) form) — sinⁿ/(sinⁿ+cosⁿ), 1/(1+√tan x), aˣ/(aˣ+a^(a+b−x)). The answer is ALWAYS **half the interval length** when the two numerators add to the denominator. No integration whatsoever.

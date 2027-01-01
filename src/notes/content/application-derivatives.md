@@ -2,7 +2,7 @@ Applications of derivatives — tangents and normals, monotonicity, maxima–min
 
 ## 1. Tangents and Normals: Slopes Are Everything
 
-At a point on y = f(x): **tangent slope m = f′(x₀)**; **normal slope = −1/m** (the normal is perpendicular to the tangent). Tangent line: y − y₀ = m(x − x₀); normal: y − y₀ = −(1/m)(x − x₀). If m = 0 the tangent is horizontal and the normal vertical; if the tangent is vertical (dy/dx → ∞), the normal is horizontal.
+At a point on y = f(x): **tangent slope m = f′(x₀)**; **normal slope = −1/m** (the normal is perpendicular to the tangent). Tangent line: y − y₀ = m(x − x₀); normal: y − y₀ = −(x − x₀)/m. If m = 0 the tangent is horizontal and the normal vertical; if the tangent is vertical (dy/dx → ∞), the normal is horizontal.
 
 ```mermaid
 flowchart LR

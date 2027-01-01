@@ -46,13 +46,13 @@ flowchart TD
 
 **Route B — the LSB-copy shortcut (fastest):** starting from the right, copy bits unchanged **up to and including the first 1**, then flip everything to its left. This gives the 2's complement directly, no addition. Why it works: adding 1 to the flipped string propagates a carry through the trailing 1s of the flipped string (trailing 0s of the original), restoring exactly those bits — so the tail survives unchanged and only the head stays flipped.
 
-**Example 2:** 2's complement of `01101100`: from the right, copy `100` (through the first 1), flip the remaining `01101` → `10010`. Result: **10010100**. Check: 108 → −108 = 148 − 256. ✓
+**Example 2:** 2's complement of 01101100: from the right, copy 100 (through the first 1), flip the remaining 01101 → 10010. Result: **10010100**. Check: 108 → −108 = 148 − 256. ✓
 
 **Example 3 — encode −35 on a 10-bit machine (NIMCET 2023 Q103):**
-- +35 in 10 bits = `0000100011` (32 + 2 + 1)
-- Flip: `1111011100`
+- +35 in 10 bits = 0000100011 (32 + 2 + 1)
+- Flip: 1111011100
 - Add 1: **1111011101**
-- LSB-copy cross-check: copy `11` from the right through the first 1… the first 1 is the very last bit, so copy `1`, flip `000010001` → `111101110` → `1111011101` ✓. (The printed paper duplicated options (c) and (d) — both showed the same correct string.)
+- LSB-copy cross-check: copy 11 from the right through the first 1… the first 1 is the very last bit, so copy 1, flip 000010001 → 111101110 → 1111011101 ✓. (The printed paper duplicated options (c) and (d) — both showed the same correct string.)
 
 > **Trick:** Always write the positive number in the full n-bit width *first*. Most wrong answers come from complementing a short string and forgetting to pad. −35 in 8 bits and −35 in 10 bits are different strings (sign extension apart) — the width is part of the question.
 
@@ -71,44 +71,44 @@ flowchart TD
 
 Two fast methods for a 2's-complement string:
 
-- **Weighted sum:** give the sign bit weight **−2ⁿ⁻¹** and add the rest normally. `11001` (5 bits) = −16 + 8 + 1 = **−7**. This works because the encoding is literally the unsigned value minus 2ⁿ when the MSB is 1, and −2ⁿ⁻¹ + (remaining bits) = unsigned − 2ⁿ.
+- **Weighted sum:** give the sign bit weight **−2ⁿ⁻¹** and add the rest normally. 11001 (5 bits) = −16 + 8 + 1 = **−7**. This works because the encoding is literally the unsigned value minus 2ⁿ when the MSB is 1, and −2ⁿ⁻¹ + (remaining bits) = unsigned − 2ⁿ.
 - **Re-complement:** if the MSB is 1, take the 2's complement of the string, read it as positive, and attach a minus sign. Negation is its own inverse: complementing twice returns the original.
 
-**Example 4 (NIMCET 2026 Q99):** decode `11010011` (8 bits). MSB = 1 → negative. Flip → `00101100`, add 1 → `00101101` = 45. Value = **−45**. (Weighted check: −128 + 64 + 16 + 2 + 1 = −45. ✓)
+**Example 4 (NIMCET 2026 Q99):** decode 11010011 (8 bits). MSB = 1 → negative. Flip → 00101100, add 1 → 00101101 = 45. Value = **−45**. (Weighted check: −128 + 64 + 16 + 2 + 1 = −45. ✓)
 
-**Example 5:** `11111111` (8 bits) = −128 + 127 = **−1**. In general, all-ones is −1 in *any* width — the single most useful landmark pattern.
+**Example 5:** 11111111 (8 bits) = −128 + 127 = **−1**. In general, all-ones is −1 in *any* width — the single most useful landmark pattern.
 
-**Example 6 — the edge case:** `10000000` (8 bits) = −128 + 0 = **−128**. Re-complementing gives `10000000` again — the pattern is its own negative, which is exactly why +128 does not exist in 8 bits and why the range is asymmetric.
+**Example 6 — the edge case:** 10000000 (8 bits) = −128 + 0 = **−128**. Re-complementing gives 10000000 again — the pattern is its own negative, which is exactly why +128 does not exist in 8 bits and why the range is asymmetric.
 
-> **Remember:** A leading 1 in 2's complement always means negative, and the magnitude is *not* the remaining bits read as unsigned. `11010011` is −45, not −83 and not +211 — both wrong readings appear as distractors (NIMCET 2026 Q99 offers exactly those traps).
+> **Remember:** A leading 1 in 2's complement always means negative, and the magnitude is *not* the remaining bits read as unsigned. 11010011 is −45, not −83 and not +211 — both wrong readings appear as distractors (NIMCET 2026 Q99 offers exactly those traps).
 
 ## 4. Sign Extension
 
 To widen a 2's-complement number, **copy the sign bit into the new left positions**; the value is unchanged. Positive numbers get 0s, negative numbers get 1s. Why: adding a new sign bit of weight −2ⁿ and giving the old sign bit its positive weight +2ⁿ⁻¹ changes the total by −2ⁿ + 2ⁿ⁻¹ + 2ⁿ⁻¹ = 0 for negatives — the weights cancel perfectly.
 
-**Example 7 (NIMCET 2024 Q106):** `11001`, `1001`, `111001` — do they match one decimal value?
-- `1001` (4 bits) = −8 + 1 = −7
-- `11001` (5 bits) = −16 + 8 + 1 = −7 (sign-extended `1001`)
-- `111001` (6 bits) = −32 + 16 + 8 + 1 = −7 (extended again)
+**Example 7 (NIMCET 2024 Q106):** 11001, 1001, 111001 — do they match one decimal value?
+- 1001 (4 bits) = −8 + 1 = −7
+- 11001 (5 bits) = −16 + 8 + 1 = −7 (sign-extended 1001)
+- 111001 (6 bits) = −32 + 16 + 8 + 1 = −7 (extended again)
 - All three are **−7, −7, −7**.
 
-> **Trap:** Sign-extension applies to *signed* numbers only. Widening an unsigned number pads with 0s regardless of the MSB — unsigned `1001` is 9, and its 8-bit form is `00001001`, not `11111001`.
+> **Trap:** Sign-extension applies to *signed* numbers only. Widening an unsigned number pads with 0s regardless of the MSB — unsigned 1001 is 9, and its 8-bit form is 00001001, not 11111001.
 
 ## 5. Addition & Subtraction
 
 **2's complement:** add the bit strings like unsigned numbers and **discard any carry out of the sign bit**. To compute A − B, add A to the 2's complement of B. Hardware does this with one trick: feed B's flipped bits into the adder and set carry-in = 1, which supplies the "+1" of the complement for free.
 
-**Example 8 (NIMCET 2024 Q91):** A = B = `11111111` (= −1 each). Sum: `11111111 + 11111111 = 1 11111110` → discard the carry → **11111110** = −2. ✓ No overflow: two negatives gave a negative.
+**Example 8 (NIMCET 2024 Q91):** A = B = 11111111 (= −1 each). Sum: 11111111 + 11111111 = 1 11111110 → discard the carry → **11111110** = −2. ✓ No overflow: two negatives gave a negative.
 
-**Example 9 (NIMCET 2024 Q94):** 4-bit `1101 + 0100`. Decode: −3 + 4 = +1. Binary: `1101 + 0100 = 1 0001` → **0001, no overflow** — operands of *opposite signs can never overflow*, because the true sum lies between the two operands, hence inside the range.
+**Example 9 (NIMCET 2024 Q94):** 4-bit 1101 + 0100. Decode: −3 + 4 = +1. Binary: 1101 + 0100 = 1 0001 → **0001, no overflow** — operands of *opposite signs can never overflow*, because the true sum lies between the two operands, hence inside the range.
 
-**Example 10 — subtraction, 7 − 3 in 4 bits:** 2's complement of 3 (`0011`) is `1101`. Then `0111 + 1101 = 1 0100` → discard carry → **0100 = 4**. ✓
+**Example 10 — subtraction, 7 − 3 in 4 bits:** 2's complement of 3 (0011) is 1101. Then 0111 + 1101 = 1 0100 → discard carry → **0100 = 4**. ✓
 
 **1's complement:** add the same way, but if a carry comes out of the sign bit, **add it back into the LSB — the end-around carry**. The wrap-around adds the missing 1 that distinguishes 1's from 2's complement. If *no* carry emerges, the result is negative and stored in 1's-complement form: re-complement it to read the magnitude.
 
-**Example 11 — 7 − 3 in 4-bit 1's complement:** 1's complement of `0011` is `1100`. `0111 + 1100 = 1 0011` → end-around carry: `0011 + 1` = **0100 = 4**. ✓
+**Example 11 — 7 − 3 in 4-bit 1's complement:** 1's complement of 0011 is 1100. 0111 + 1100 = 1 0011 → end-around carry: 0011 + 1 = **0100 = 4**. ✓
 
-**Example 12 — 3 − 7 in 4-bit 1's complement (no carry):** `0011 + 1000` (1's comp of 7) = `1011`, no carry out. MSB 1 → negative; flip `1011` → `0100` = 4, so the value is **−4**. ✓
+**Example 12 — 3 − 7 in 4-bit 1's complement (no carry):** 0011 + 1000 (1's comp of 7) = 1011, no carry out. MSB 1 → negative; flip 1011 → 0100 = 4, so the value is **−4**. ✓
 
 > **Remember:** 2's complement → **discard** the carry. 1's complement → **wrap** the carry (end-around). Mixing these up is the most common arithmetic error.
 
@@ -142,9 +142,9 @@ Overflow means the true result lies outside the n-bit range, so the stored answe
 | − and − | + | overflow |
 | + and − | anything | always valid |
 
-**Example 13 — overflow (NIMCET 2025 Q95):** 8-bit A = `10011001` = −103, B = `11010111` = −41. True sum = −144, below the minimum −128. Binary addition gives `1 01110000` → stored `01110000` = +112: two negatives "added" to a positive → **result is invalid (overflow)**. Note the stored pattern 01110000 *is* an option — the exam wants you to reject it, not to report it.
+**Example 13 — overflow (NIMCET 2025 Q95):** 8-bit A = 10011001 = −103, B = 11010111 = −41. True sum = −144, below the minimum −128. Binary addition gives 1 01110000 → stored 01110000 = +112: two negatives "added" to a positive → **result is invalid (overflow)**. Note the stored pattern 01110000 *is* an option — the exam wants you to reject it, not to report it.
 
-**Example 14 — carry ≠ overflow:** 4-bit `0101 + 0100` (5 + 4 = 9 > 7): result `1001` = −7. Carry into sign bit = 1, carry out = 0 → overflow, even though no final carry appeared. Conversely, Example 8 had a final carry but no overflow.
+**Example 14 — carry ≠ overflow:** 4-bit 0101 + 0100 (5 + 4 = 9 > 7): result 1001 = −7. Carry into sign bit = 1, carry out = 0 → overflow, even though no final carry appeared. Conversely, Example 8 had a final carry but no overflow.
 
 > **Trap:** In *unsigned* arithmetic the final carry-out signals overflow; in *2's-complement* arithmetic it is ignored. Read whether the question says signed or unsigned before judging.
 
@@ -182,7 +182,7 @@ Subtraction with 10's complement mirrors binary: 623 − 278 → 623 + 722 = 134
 1. **Ranges:** 2's comp = −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1 (asymmetric); 1's comp/sign-mag = ±(2ⁿ⁻¹ − 1) with two zeros. n = 8 → −128…127; n = 16 → −32768…32767.
 2. **2's complement in one pass:** copy from the right through the first 1, flip the rest.
 3. **Decode negatives fast:** re-complement and attach a minus, or give the MSB weight −2ⁿ⁻¹.
-4. **All-ones = −1** in any width; `100…0` = −2ⁿ⁻¹ (the extra negative, its own complement).
+4. **All-ones = −1** in any width; 100…0 = −2ⁿ⁻¹ (the extra negative, its own complement).
 5. **Sign extension:** pad with copies of the sign bit — value unchanged.
 6. **Carry:** discard in 2's comp, end-around in 1's comp. No carry in 1's comp subtraction → answer is negative, re-complement to read it.
 7. **Overflow:** same-sign operands → opposite-sign result, or carry-in ⊕ carry-out of sign bit = 1. Opposite signs never overflow.

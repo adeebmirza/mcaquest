@@ -70,7 +70,7 @@ flowchart LR
 
 **Why ripple is slow:** FF2 cannot change until FF1's output has settled, FF3 waits for FF2, and so on — the changes *ripple* down the chain, so the worst-case settling time is n·t_pd and the next clock must wait for all of it. During the ripple, transient wrong states (e.g. 0111 → 0110 → 0100 → 0000 → 1000 when incrementing) briefly appear — the glitches synchronous counters avoid by clocking everything at once.
 
-**Frequency division:** each ripple stage is a T flip-flop with T=1, toggling once per two input transitions, so **each stage divides the frequency by 2**. After n stages, f_out = f_in/2ⁿ. Example: 16 MHz into a 4-stage ripple counter → 16/2⁴ = **1 MHz** at the last stage; the second stage outputs 4 MHz, the third 2 MHz. A "divide-by-64" counter is 6 stages (2⁶ = 64).
+**Frequency division:** each ripple stage is a T flip-flop with T=1, toggling once per two input transitions, so **each stage divides the frequency by 2**. After n stages, fₒᵤₜ = fᵢₙ/2ⁿ. Example: 16 MHz into a 4-stage ripple counter → 16/2⁴ = **1 MHz** at the last stage; the second stage outputs 4 MHz, the third 2 MHz. A "divide-by-64" counter is 6 stages (2⁶ = 64).
 
 **State after k pulses:** for an up-counter starting at 0, state = k mod N (then convert to binary). Example: mod-8 up counter at 000, after 13 pulses → 13 mod 8 = 5 → **101**. A down-counter gives (start − k) mod N. For a plain n-bit binary counter, N = 2ⁿ, so it just wraps naturally. Worked variant: mod-10 counter starting at 0, after 47 pulses → 47 mod 10 = 7 → 0111; starting at 3, after 47 pulses → (3+47) mod 10 = 0.
 
@@ -195,7 +195,7 @@ Decoder: binary → 2ⁿ outputs; MUX: selects one input out of many; encoder: 2
 ⌈log₂10⌉ = 4 and ⌈log₂12⌉ = 4 (both fit in 16 states). A mod-10 counter leaves 6 unused states.
 
 ### Q: What is the output frequency of a ripple counter's last stage, and why is it slower than a synchronous counter?
-f_in/2ⁿ for n stages (16 MHz ÷ 16 = 1 MHz for 4 stages). Ripple delays add up stage by stage, so f_max ≈ 1/(n·t_pd); a synchronous counter clocks all flip-flops together, f_max ≈ 1/(t_pd + t_gate).
+fᵢₙ/2ⁿ for n stages (16 MHz ÷ 16 = 1 MHz for 4 stages). Ripple delays add up stage by stage, so fₘₐₓ ≈ 1/(n·t_pd); a synchronous counter clocks all flip-flops together, fₘₐₓ ≈ 1/(t_pd + t_gate).
 
 ### Q: A mod-8 up-counter starts at 0 — what is its state after 13 clock pulses?
 13 mod 8 = 5 = 101. Counters wrap at their modulus, so always reduce the pulse count mod N first.
@@ -215,7 +215,7 @@ Load serially: n clocks. First bit reaches the last stage: n−1 shifts after it
 - SISO full word through n stages: 2n−1 clocks; first bit reaches the end after n−1 shifts; PIPO loads in 1.
 - Shift left ×2, shift right ÷2.
 - mod-N counter: ⌈log₂N⌉ FFs; unused states 2ᵏ−N; state after k pulses = (start + k) mod N.
-- Ripple: stage-by-stage clocking, f/2 per stage, f_max ≈ 1/(n·t_pd), transient glitches; synchronous: common clock, f_max ≈ 1/(t_pd + t_gate).
+- Ripple: stage-by-stage clocking, f/2 per stage, fₘₐₓ ≈ 1/(n·t_pd), transient glitches; synchronous: common clock, fₘₐₓ ≈ 1/(t_pd + t_gate).
 - Ring counter: n states (one hot, decoder-free); Johnson: 2n states (inverted feedback); binary: 2ⁿ.
 - Decoder n→2ⁿ (one active output, enable required); generates all minterms → decoder+OR = any function (full adder: Sum OR(1,2,4,7), Carry OR(3,5,6,7)).
 - Decoder sequence: enable → code → map → activate (A, C, D, B).

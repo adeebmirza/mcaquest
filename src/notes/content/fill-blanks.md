@@ -71,7 +71,7 @@ flowchart TD
 
 Two rules decide every article PYQ:
 
-1. **a vs an depends on SOUND, not spelling.** Vowel *sound* → an; consonant *sound* → a. Letters can lie: M starts with /em/, U in *university* starts with /j/ (a "y" sound).
+1. **a vs an depends on SOUND, not spelling.** Vowel *sound* → an; consonant *sound* → a. Letters can lie: M starts with /em/, U in *university* starts with /j/ — a "y" sound.
 2. **the = specific/known; a/an = one of many, first mention.**
 
 **Example (NIMCET 2022 Q106):** "He is ___ M.A. with PhD and teaches in ___ university." *M.A.* is pronounced "em-ay" → vowel sound → **an M.A.**; the institution he works at is a specific one → **the** university. Answer: **an, the**.

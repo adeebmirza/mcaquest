@@ -53,7 +53,7 @@ Observer sees the top at angle α from far point A and β from near point B (β 
 - FA = h cot α, FB = h cot β ⇒ d = FA − FB = h(cot α − cot β).
 - **h = d/(cot α − cot β)**, and symmetrically d = h(cot α − cot β).
 
-For the standard pair (30°, 60°): cot 30° − cot 60° = √3 − 1/√3 = 2/√3, so **h = (√3/2)d**. For (30°, 45°): h = d/(√3 − 1) = d(√3+1)/2. For (45°, 60°): h = d/(1 − 1/√3) = d√3/(√3−1) = d(3+√3)/2.
+For the standard pair (30°, 60°): cot 30° − cot 60° = √3 − 1/√3 = 2/√3, so **h = (√3/2)d**. For (30°, 45°): h = d/(√3 − 1) = d(√3+1)/2. For (45°, 60°): h = d/(1 − 1/√3) = (d√3)/(√3−1) = d(3+√3)/2.
 
 ```mermaid
 flowchart TD
@@ -73,7 +73,7 @@ flowchart TD
 **Example 3 (NIMCET 2025 Q4):** Depressions of the top and bottom of an 8 m building from the top of a multistoried building are 30° and 45°. Find the tall height H and gap d.
 - Bottom at 45°: tan 45° = H/d ⇒ **d = H**.
 - Top at 30°: tan 30° = (H − 8)/d ⇒ H − 8 = H/√3.
-- H(1 − 1/√3) = 8 ⇒ H = 8√3/(√3 − 1); rationalize: ×(√3+1)/(√3+1) ⇒ H = 8√3(√3+1)/2 = **4(3 + √3) m**, and d = H = **4(3 + √3) m**.
+- H(1 − 1/√3) = 8 ⇒ H = (8√3)/(√3 − 1); rationalize: ×(√3+1)/(√3+1) ⇒ H = (8√3(√3+1))/2 = **4(3 + √3) m**, and d = H = **4(3 + √3) m**.
 
 **Example 4 (NIMCET 2026 Q48):** From an 80 m viewpoint, depressions of a flag's top and bottom are 30° and 45°. Find the flag's height.
 - Bottom at 45° ⇒ d = 80/tan 45° = 80 m.
@@ -160,7 +160,7 @@ This is the one heights-&-distances PYQ that merges with properties of triangles
 5. **Stacked 60°/30°:** lower height = upper/3, gap = 2·upper/3. Instant answer for aeroplane problems.
 6. **cot A − cot B = sin(B−A)/(sinA sinB)** — the ratio-problem workhorse.
 7. **sin 3α/sin α = 3 − 4sin²α = 1 + 2cos 2α** — recognize the option form.
-8. **Rationalized forms to know:** 1/(√3−1) = (√3+1)/2; 8√3/(√3−1) = 4(3+√3); 80(1−1/√3) ≈ 33.8.
+8. **Rationalized forms to know:** 1/(√3−1) = (√3+1)/2; (8√3)/(√3−1) = 4(3+√3); 80(1−1/√3) ≈ 33.8.
 9. **Equal elevations from polygon vertices ⇒ foot at circumcentre**, h = R tan α.
 10. **Sanity-check magnitudes:** bigger elevation ⇒ closer observer; the object between two sight-lines must be shorter than the viewpoint. An option taller than the observer's building is dead on arrival.
 11. **Answer-form scanning:** options like "h cot 60°" vs "h tan 60°" differ by a factor of 3 — decide tan vs cot by asking "is the answer bigger or smaller than h?" (60° depression ⇒ d < h ⇒ cot).

@@ -254,7 +254,7 @@ Interrupt-driven I/O costs one interrupt per byte/word; DMA moves the entire blo
 - Free space: bit vector (fast, costs RAM: 1 GB/4 KB → 32 KB) or linked free list (grouping/counting).
 - Disk: platter/track/sector/cylinder; access = seek + latency; avg latency = half revolution = 30000/RPM ms.
 - Movement for the classic queue from 53: FCFS 640, SSTF 236, SCAN 236, C-SCAN 382, LOOK 208, C-LOOK 322.
-- RAID 0 stripe / 1 mirror / 5 distributed parity (≥3 disks, survives 1) / 6 double parity / 10 mirrored stripes.
+- RAID 0 stripe; 1 mirror; 5 distributed parity (≥3 disks, survives 1 failure); 6 double parity; 10 mirrored stripes.
 - I/O: polling (busy), interrupts (per unit), DMA (per block, cycle stealing); command/status/data-in/data-out registers.
 - UNIX: everything is a file; rwx = 4/2/1 (755, 644); ls, cd, chmod, grep; pipe `|` chains stdout→stdin; > truncates, >> appends.
 - Windows: NTFS (journaling, security) vs FAT32 (4 GB file cap); registry; GUI; UNIX case-sensitive, Windows not.

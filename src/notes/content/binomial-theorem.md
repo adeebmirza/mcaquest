@@ -46,8 +46,8 @@ flowchart TD
 ## 3. Middle Term(s) and Greatest Coefficient
 
 n + 1 terms means:
-- **n even** ⇒ odd count ⇒ one middle term: **T₍ₙ/₂₊₁₎**.
-- **n odd** ⇒ even count ⇒ two middle terms: **T₍₍ₙ₊₁₎/₂₎** and **T₍₍ₙ₊₃₎/₂₎**.
+- **n even** ⇒ odd count ⇒ one middle term: **T(n/2 + 1)**.
+- **n odd** ⇒ even count ⇒ two middle terms: **T((n+1)/2)** and **T((n+3)/2)**.
 
 ```mermaid
 flowchart TD
@@ -64,7 +64,7 @@ flowchart TD
 
 > **Trick:** Always simplify products inside the bracket first — (1+1/x²)(1+x²) type products collapse to a single binomial power over a monomial.
 
-**Greatest coefficient** (syllabus tool): in (1+x)ⁿ the binomial coefficients peak at the middle — ⁿC₍ₙ/₂₎ for even n. For (a+bx)ⁿ, compare consecutive terms: Tᵣ₊₁/Tᵣ = [(n−r+1)/r]·(b/a); the terms grow while this ratio > 1. The greatest coefficient sits near r ≈ (n+1)b/(a+b). For (1+x)ⁿ this reduces to the middle term.
+**Greatest coefficient** (syllabus tool): in (1+x)ⁿ the binomial coefficients peak at the middle — ⁿC(n/2) for even n. For (a+bx)ⁿ, compare consecutive terms: Tᵣ₊₁/Tᵣ = [(n−r+1)/r]·(b/a); the terms grow while this ratio > 1. The greatest coefficient sits near r ≈ (n+1)b/(a+b). For (1+x)ⁿ this reduces to the middle term.
 
 **Example 5b — greatest coefficient in (1+2x)¹⁰:** the coefficient of xʳ is ¹⁰Cᵣ·2ʳ. Ratio of consecutive coefficients: [(11−r)/r]·2 > 1 ⇔ 22 − 2r > r ⇔ r < 22/3 ≈ 7.33. Coefficients increase up to r = 7 and fall after, so the greatest is ¹⁰C₇·2⁷ = 120 × 128 = **15360** (the 8th term). Note it is *not* the middle coefficient ¹⁰C₅ = 252 — the factor 2ʳ pushes the peak right. The related pure-binomial ratio ⁿCᵣ/ⁿCᵣ₋₁ = (n−r+1)/r is worth memorizing on its own; "coefficients of three consecutive terms in AP/GP" questions are built from it.
 
@@ -137,7 +137,7 @@ The extended expansion for negative/fractional n, (1+x)ⁿ = 1 + nx + n(n−1)x�
 1. **One formula rules all:** Tᵣ₊₁ = ⁿCᵣ aⁿ⁻ʳ bʳ. Write it first for every question except coefficient-sums.
 2. **Exponent-step test:** powers of x in (xᵖ + x⁻ᑫ)ⁿ move in steps of (p+q). If the target power fails the modular check, coefficient = 0 — no computation (NIMCET 2026 Q18 in 5 seconds).
 3. **Term independent of x = target exponent 0.** Same pipeline, k = 0.
-4. **Middle term:** n even → T₍ₙ/₂₊₁₎ only; n odd → two middles. Count terms (n+1), not n.
+4. **Middle term:** n even → T(n/2 + 1) only; n odd → two middles. Count terms (n+1), not n.
 5. **Simplify brackets before expanding** — products like (1+1/x²)(1+x²) collapse to (1+x²)²/x².
 6. **Coefficient sums by substitution:** x=1 gives all, x=−1 splits even/odd; each half of (1+x)ⁿ is 2ⁿ⁻¹.
 7. **Divisibility:** rewrite base as 1 + (multiple); check that the square of the multiple already contains the modulus; keep two terms.
@@ -155,7 +155,7 @@ Tᵣ₊₁ = ⁿCᵣ xⁿ⁻ʳ yʳ — asked verbatim in JMI 2025 Q36. The (r+1)
 Collect the exponent in Tᵣ₊₁, set equal to the target, solve for r. (y + c/y)⁵: 5−2r = 1 ⇒ r = 2 ⇒ 10c² (JMI 2022 Q47). If no integer r exists, the coefficient is 0 — NIMCET 2026 Q18's x¹⁰ in two twelfth-power expansions.
 
 ### Q: Middle term of an expansion?
-n even ⇒ single middle T₍ₙ/₂₊₁₎: (2+3x)⁴ gives ⁴C₂·4·9x² = 216x² (JMI 2024 Q9). Simplify products first: ((1+1/x²)(1+x²))ⁿ = (1+x²)²ⁿ/x²ⁿ, middle term ²ⁿCₙ (JMI 2023 Q20).
+n even ⇒ single middle T(n/2 + 1): (2+3x)⁴ gives ⁴C₂·4·9x² = 216x² (JMI 2024 Q9). Simplify products first: ((1+1/x²)(1+x²))ⁿ = (1+x²)²ⁿ/x²ⁿ, middle term ²ⁿCₙ (JMI 2023 Q20).
 
 ### Q: Sum of coefficients of odd powers of x in (1+x)⁵⁰?
 x = 1 and x = −1 show odd and even halves are equal: 2⁵⁰/2 = 2⁴⁹. JMI 2022 Q48.
@@ -173,8 +173,8 @@ Set the collected exponent to 0 and solve for r; e.g. (x + 1/x²)¹² ⇒ r = 4 
 
 - (a+b)ⁿ = Σᵣ₌₀ⁿ ⁿCᵣ aⁿ⁻ʳ bʳ; n+1 terms; Tᵣ₊₁ = ⁿCᵣ aⁿ⁻ʳ bʳ; (a−b)ⁿ adds (−1)ʳ.
 - Coefficient of xᵏ: exponent equation in r; no integer r ⇒ 0; independent term ⇒ k = 0.
-- Middle: n even → T₍ₙ/₂₊₁₎; n odd → T₍₍ₙ₊₁₎/₂₎ and T₍₍ₙ₊₃₎/₂₎.
-- Greatest binomial coefficient = middle ⁿC₍ₙ/₂₎; general (a+bx)ⁿ: ratio test Tᵣ₊₁/Tᵣ > 1.
+- Middle: n even → T(n/2 + 1); n odd → T((n+1)/2) and T((n+3)/2).
+- Greatest binomial coefficient = middle ⁿC(n/2); general (a+bx)ⁿ: ratio test Tᵣ₊₁/Tᵣ > 1.
 - ΣⁿCᵣ = 2ⁿ; alternating sum 0; even half = odd half = 2ⁿ⁻¹; coefficient sum of (a+bx)ⁿ = (a+b)ⁿ.
 - Divisibility: base = 1 + multiple with square divisible by modulus; 5ⁿ−4n−1 ≡ 0 (mod 16); 49ⁿ+16n ≡ 1 (mod 64).
 - Σₖ₌₀ⁿ xᵏ(1+x)ⁿ⁻ᵏ = (1+x)ⁿ⁺¹ − xⁿ⁺¹; weighted (k+1) version = (1+x)ⁿ⁺² − xⁿ⁺² − (n+2)xⁿ⁺¹.

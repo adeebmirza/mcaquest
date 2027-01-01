@@ -37,7 +37,7 @@ Hardware subtracts by adding the 2's complement (full toolkit in the Complements
 - **Carry-out** = unsigned overflow: the result exceeded 2ⁿ − 1.
 - **Signed overflow** = carry into the sign bit ⊕ carry out of the sign bit = 1 (equivalently, same-sign operands gave an opposite-sign result).
 
-The two flags are independent: `11111111 + 11111111` (−1 + −1 = −2) has carry-out 1 but no signed overflow; `0101 + 0100` (5 + 4 in 4 bits) has no carry-out but overflows to −7. The CPU sets both flags on every addition; which one *matters* depends on whether your program treats the operands as signed or unsigned.
+The two flags are independent: 11111111 + 11111111 (−1 + −1 = −2) has carry-out 1 but no signed overflow; 0101 + 0100 (5 + 4 in 4 bits) has no carry-out but overflows to −7. The CPU sets both flags on every addition; which one *matters* depends on whether your program treats the operands as signed or unsigned.
 
 ## 3. Booth's Algorithm (Signed Multiplication)
 
@@ -81,7 +81,7 @@ M = 0011 (3), Q = 1100 (−4), A = 0000, Q₋₁ = 0.
 | 3 | 10 | A−M = 1101, shift | 1110 | 1001 | 1 |
 | 4 | 11 | shift only | 1111 | 0100 | 1 |
 
-Product = A:Q = `11110100` = 244 − 256 = **−12**. ✓ (Recoding check: Q = 1100 recodes to −1×2² = −4, so one subtraction suffices.)
+Product = A:Q = 11110100 = 244 − 256 = **−12**. ✓ (Recoding check: Q = 1100 recodes to −1×2² = −4, so one subtraction suffices.)
 
 ### Worked Example 2 — (−3) × 4 in 4 bits (negative multiplicand)
 
@@ -95,7 +95,7 @@ M = 1101 (−3), Q = 0100 (4), A = 0000, Q₋₁ = 0.
 | 3 | 10 | A−M = 0000+0011 = 0011, shift | 0001 | 1000 | 1 |
 | 4 | 01 | A+M = 0001+1101 = 1110, shift | 1111 | 0100 | 0 |
 
-Product = `11110100` = **−12** again. ✓ Note A − M with negative M becomes an *addition* of |M| (subtracting 1101 = adding its complement 0011), and the arithmetic shift copies A's sign bit — in step 4, shifting `1110 1000 1` gives A = `1111`, not `0111`.
+Product = 11110100 = **−12** again. ✓ Note A − M with negative M becomes an *addition* of |M| (subtracting 1101 = adding its complement 0011), and the arithmetic shift copies A's sign bit — in step 4, shifting 1110 1000 1 gives A = 1111, not 0111.
 
 > **Trick:** 01 → add, 10 → subtract, 00/11 → just shift. Always n steps, always *arithmetic* shift (sign bit copies itself). Forgetting the sign-replicating shift is the classic Booth mistake — it turns every negative product into garbage.
 
@@ -148,7 +148,7 @@ A ends non-negative → no correction. Q = **0011 = 3**, A = **0001 = 1** — id
 
 Append one **parity bit** so the total number of 1s is even (**even parity**) or odd (**odd parity**).
 
-**Example 5:** data `1011001` has four 1s (already even) → even-parity bit = **0**, transmitted `10110010`; odd-parity bit would be 1.
+**Example 5:** data 1011001 has four 1s (already even) → even-parity bit = **0**, transmitted 10110010; odd-parity bit would be 1.
 
 The receiver recounts: a mismatch means an **odd number of bit flips** occurred. Parity **detects any single-bit error but cannot correct it** (it doesn't know *which* bit flipped) and misses all 2-bit errors — two flips restore the parity. Hamming distance of a parity code = 2 → detect 1, correct 0. Cost: one bit per word, one XOR tree — that cheapness is why parity guarded RAM for decades.
 
@@ -176,12 +176,12 @@ Layout (positions 1–7): p₁ p₂ d₁ p₄ d₂ d₃ d₄ = p₁ p₂ 1 p₄ 
 
 ### Worked Example 7 — decode with an error
 
-Suppose bit 5 flips: received `0110111`. Recompute the three checks (1 = failed):
+Suppose bit 5 flips: received 0110111. Recompute the three checks (1 = failed):
 - c₁ over {1,3,5,7} = 0,1,1,1 → odd → **1**
 - c₂ over {2,3,6,7} = 1,1,1,1 → even → **0**
 - c₄ over {4,5,6,7} = 0,1,1,1 → odd → **1**
 
-Syndrome c₄c₂c₁ = 101₂ = **5** → bit 5 is wrong; flip it back → `0110011`. ✓ Syndrome 000 means no (single) error.
+Syndrome c₄c₂c₁ = 101₂ = **5** → bit 5 is wrong; flip it back → 0110011. ✓ Syndrome 000 means no (single) error.
 
 ```mermaid
 flowchart TD
@@ -199,13 +199,13 @@ flowchart TD
 
 ## 7. CRC (Cyclic Redundancy Check)
 
-Treat bit strings as polynomials over GF(2): addition = XOR (**modulo-2 arithmetic**, no carries/borrows). `1011` = x³ + x + 1. Sender and receiver agree on a generator G of degree k.
+Treat bit strings as polynomials over GF(2): addition = XOR (**modulo-2 arithmetic**, no carries/borrows). 1011 = x³ + x + 1. Sender and receiver agree on a generator G of degree k.
 
 **Sender:** append k zeros to the data, divide by G using XOR long division, and replace the zeros with the k-bit remainder. The transmitted frame is exactly divisible by G. **Receiver:** divide the frame by G — remainder 0 → accept, nonzero → error.
 
 ### Worked Example 8 — data 1101, generator 1011 (k = 3)
 
-Append 3 zeros → `1101000`. XOR-divide by 1011:
+Append 3 zeros → 1101000. XOR-divide by 1011:
 - 1101 ⊕ 1011 = 0110 → bring down 0 → 1100
 - 1100 ⊕ 1011 = 0111 → bring down 0 → 1110
 - 1110 ⊕ 1011 = 0101 → bring down 0 → 1010

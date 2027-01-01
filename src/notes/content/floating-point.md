@@ -6,7 +6,7 @@ Floating-point representation is how computers store real numbers — a sign, a 
 
 **Floating point** writes a number as **mantissa × base^exponent**, so the point "floats": the same bits can describe 0.000001 or 1000000 by changing the exponent. It is scientific notation in hardware. That is why floating-point representation is used for **real numbers** (NIMCET 2022 Q95) — integers use plain binary/2's complement, and Booleans need one bit.
 
-**Normalization** shifts the mantissa so exactly one nonzero digit sits left of the point. In binary that digit is always **1**, e.g. `1101.101 = 1.101101 × 2³` (point moved 3 places left → exponent +3) and `0.00101 = 1.01 × 2⁻³` (point moved 3 places right → exponent −3). Since the leading 1 is guaranteed for every nonzero normal number, IEEE 754 does not store it — the **hidden (implicit) bit**. A 23-bit stored fraction therefore carries 24 bits of precision: one bit of accuracy for free.
+**Normalization** shifts the mantissa so exactly one nonzero digit sits left of the point. In binary that digit is always **1**, e.g. 1101.101 = 1.101101 × 2³ (point moved 3 places left → exponent +3) and 0.00101 = 1.01 × 2⁻³ (point moved 3 places right → exponent −3). Since the leading 1 is guaranteed for every nonzero normal number, IEEE 754 does not store it — the **hidden (implicit) bit**. A 23-bit stored fraction therefore carries 24 bits of precision: one bit of accuracy for free.
 
 > **Remember:** Shifting the point *left* by k places gives exponent +k; shifting *right* gives −k. Count the shifts, don't guess the sign.
 
@@ -49,10 +49,10 @@ flowchart LR
 ### Worked Example 2 — encode +0.15625 in single precision
 
 - Sign: positive → **S = 0**.
-- 0.15625 = 0.125 + 0.03125 = 2⁻³ + 2⁻⁵ = `0.00101`.
+- 0.15625 = 0.125 + 0.03125 = 2⁻³ + 2⁻⁵ = 0.00101.
 - Normalize: 1.01 × 2⁻³ → actual exponent −3.
 - Biased exponent: −3 + 127 = 124 = **01111100**.
-- Fraction: `01` padded to 23 bits → **01000000000000000000000**.
+- Fraction: 01 padded to 23 bits → **01000000000000000000000**.
 - Answer: **0 01111100 01000000000000000000000**. Note that a *negative actual exponent* still gives a *positive stored field* — that is the bias doing its job.
 
 ### Worked Example 3 — decode 0 10000001 01000000000000000000000
@@ -101,7 +101,7 @@ flowchart TD
   F -->|no| J["Normal: 1.M x 2^(E-bias)"]
 ```
 
-**Example 5 — +∞ on a 10-bit toy format (NIMCET 2023 Q110):** 1 sign + 5 exponent + 4 fraction bits. +∞ = sign 0, exponent all 1s, fraction all 0s → **0 11111 0000**. The same rule scales to any IEEE-style width — the format's *sizes* change, its *reserved patterns* never do. −∞ would be `1 11111 0000`; `0 11111 1111` would be NaN, not infinity.
+**Example 5 — +∞ on a 10-bit toy format (NIMCET 2023 Q110):** 1 sign + 5 exponent + 4 fraction bits. +∞ = sign 0, exponent all 1s, fraction all 0s → **0 11111 0000**. The same rule scales to any IEEE-style width — the format's *sizes* change, its *reserved patterns* never do. −∞ would be 1 11111 0000; 0 11111 1111 would be NaN, not infinity.
 
 **±0 (CUET 2025 Q71):** +0 and −0 have all-zero exponent *and* fraction; they **differ only in the sign bit**. They compare equal (+0 == −0 is true), but 1/(+0) = +∞ while 1/(−0) = −∞. Signed zero preserves the sign of underflowed results — a tiny negative number that rounds to zero stays "negative zero".
 
@@ -124,9 +124,9 @@ flowchart TD
 
 Numbers are not the only things encoded — digits and characters get their own codes.
 
-**BCD (8421):** each decimal digit is coded separately in 4 bits with weights 8-4-2-1. `45 → 0100 0101`. Codes 1010–1111 are invalid. BCD is *not* plain binary: 45 in binary is 101101 (6 bits), in BCD it is 8 bits. BCD wastes space but keeps decimal digits exact — ideal for financial displays. **BCD addition rule:** add digit groups in binary; if a group exceeds 9 (or produces a carry), add 6 (0110) to skip the six invalid codes and carry into the next digit. Example: 5 + 8 → 0101 + 1000 = 1101 (invalid, 13) → +0110 = 1 0011 → BCD "13". ✓
+**BCD (8421):** each decimal digit is coded separately in 4 bits with weights 8-4-2-1. 45 → 0100 0101. Codes 1010–1111 are invalid. BCD is *not* plain binary: 45 in binary is 101101 (6 bits), in BCD it is 8 bits. BCD wastes space but keeps decimal digits exact — ideal for financial displays. **BCD addition rule:** add digit groups in binary; if a group exceeds 9 (or produces a carry), add 6 (0110) to skip the six invalid codes and carry into the next digit. Example: 5 + 8 → 0101 + 1000 = 1101 (invalid, 13) → +0110 = 1 0011 → BCD "13". ✓
 
-**Excess-3:** BCD with 3 added to each digit: `5 → 5+3 = 8 → 1000`. It is **self-complementing** — the bitwise flip of a digit's code gives the 9's complement of that digit (flip of 5's code 1000 is 0111 = 4 = 9 − 5). Why: flipping 4 bits computes 15 − code = 15 − (d+3) = (9−d) + 3, which is exactly the Excess-3 code of 9−d. That makes decimal subtraction via 9's complements a pure bit-flip.
+**Excess-3:** BCD with 3 added to each digit: 5 → 5+3 = 8 → 1000. It is **self-complementing** — the bitwise flip of a digit's code gives the 9's complement of that digit (flip of 5's code 1000 is 0111 = 4 = 9 − 5). Why: flipping 4 bits computes 15 − code = 15 − (d+3) = (9−d) + 3, which is exactly the Excess-3 code of 9−d. That makes decimal subtraction via 9's complements a pure bit-flip.
 
 **Gray code (reflected binary):** successive values differ in **exactly one bit** — used in shaft encoders and K-maps to avoid transient errors. If a sensor's position moves from 3 (011) to 4 (100) in plain binary, three bits switch and any timing skew reads a garbage intermediate value; in Gray, only one bit switches, so no false reading is possible. It is not a weighted code — no positional weights reproduce its values.
 
@@ -141,8 +141,8 @@ Numbers are not the only things encoded — digits and characters get their own 
 | 6 | 0110 | 0101 |
 | 7 | 0111 | 0100 |
 
-- **Binary → Gray:** keep the MSB; each next Gray bit = XOR of adjacent binary bits. `1011 → 1, 1⊕0, 0⊕1, 1⊕1 = 1110`.
-- **Gray → binary:** keep the MSB; each next binary bit = previous *binary* bit XOR current Gray bit. `1110 → 1, 1⊕1=0, 0⊕1=1, 1⊕1=0 = 1011`. ✓
+- **Binary → Gray:** keep the MSB; each next Gray bit = XOR of adjacent binary bits. 1011 → 1, 1⊕0, 0⊕1, 1⊕1 = 1110.
+- **Gray → binary:** keep the MSB; each next binary bit = previous *binary* bit XOR current Gray bit. 1110 → 1, 1⊕1=0, 0⊕1=1, 1⊕1=0 = 1011. ✓
 
 ```mermaid
 flowchart LR

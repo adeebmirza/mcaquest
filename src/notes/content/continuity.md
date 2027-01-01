@@ -55,7 +55,7 @@ This is the bread-and-butter CUET/JMI pattern: continuity at the junction forces
 **Example 6 (CUET 2024 Q37):** f(x) = (1 − cos 4x)/x² for x < 0; a at x = 0; √x/(√(16 + √x) − 4) for x > 0. Find a for continuity.
 - **LHL:** 1 − cos 4x = 2sin²2x, so (1−cos4x)/x² = 2(sin 2x/x)² → 2·(2)² = **8**.
 - **RHL:** rationalize — multiply top and bottom by √(16+√x) + 4:
-√x(√(16+√x)+4)/((16+√x) − 16) = √(16+√x) + 4 → 4 + 4 = **8**.
+√x·(√(16+√x)+4)/((16+√x) − 16) = √(16+√x) + 4 → 4 + 4 = **8**.
 - Continuity forces **a = 8**.
 
 > **Trick:** Each side of a piecewise junction is just a limits question. Use the standard-limit toolkit: 1 − cos(kx) ≈ k²x²/2, and rationalize root differences. If both sides give the same number, that number is the required f(junction).

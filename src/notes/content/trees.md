@@ -141,9 +141,9 @@ Inorder D B E A F C, postorder D E B F C A: postorder's **last** key A is the ro
   A   B
 ```
 
-Inorder → infix `A + B × C` (parentheses lost — inorder alone can't recover grouping); postorder → postfix `A B + C ×`; preorder → prefix `× + A B C`. The tree *is* the fully-parenthesized structure, which is why post/pre orders need no parentheses.
+Inorder → infix A + B × C (parentheses lost — inorder alone can't recover grouping); postorder → postfix A B + C ×; preorder → prefix × + A B C. The tree *is* the fully-parenthesized structure, which is why post/pre orders need no parentheses.
 
-**Building it from postfix uses a stack:** push operand nodes; on an operator, pop two nodes (first pop = right child, second = left), make them its children, push the new subtree. Trace `A B + C ×`: push A, push B; `+` pops B (right), A (left) → subtree (+, A, B), push it; push C; `×` pops C (right), + (left) → the tree above; one node remains — the root. This mirrors postfix *evaluation* exactly, except the stack carries subtrees instead of numbers.
+**Building it from postfix uses a stack:** push operand nodes; on an operator, pop two nodes (first pop = right child, second = left), make them its children, push the new subtree. Trace A B + C ×: push A, push B; `+` pops B (right), A (left) → subtree (+, A, B), push it; push C; `×` pops C (right), + (left) → the tree above; one node remains — the root. This mirrors postfix *evaluation* exactly, except the stack carries subtrees instead of numbers.
 
 ## 8. Heap Index Arithmetic
 

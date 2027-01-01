@@ -248,7 +248,7 @@ Rearrange to x/y = (tan25° + tan35°)/(1 − tan25°tan35°) = tan60° = √3 >
 ### Q: With Π tan αᵢ = 1, what is the maximum of Π sin αᵢ?
 Π sin = Π cos = P, so P² = Π sin 2αᵢ/2ⁿ ≤ 1/2ⁿ; max P = 1/2^(n/2) at all αᵢ = π/4. NIMCET 2023 Q12.
 
-### Q: How do I evaluate 1/sin10° − √3/cos10°?
+### Q: How do I evaluate 1/(sin 10°) − √3/(cos 10°)?
 Combine over sin10°cos10°, recognize numerator 2cos70° = 2sin20°, denominator ½sin20°: answer 4. JMI 2023 Q12.
 
 ### Q: How do I evaluate sin(π/16)sin(3π/16)sin(5π/16)sin(7π/16)?

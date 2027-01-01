@@ -188,7 +188,7 @@ JMI's discrete section also carries a number-theory counting item worth knowing.
 5. **Contradiction radar:** a conjunction containing p and ∼p is always false — no table needed (JMI 2022 Q26).
 6. **Tautology check:** rewrite p → q as ∼p ∨ q, then look for p ∨ ∼p. To REFUTE tautology, hunt the single falsifying assignment.
 7. **AND dies if any part is false; OR lives if any part is true** (JMI 2024 Q36).
-8. **Handshaking: Σdeg = 2E ⇒ odd-degree count is even** (JMI 2022 Q16). Also E = Σdeg/2.
+8. **Handshaking: Σdeg = 2E ⇒ odd-degree count is even** (JMI 2022 Q16). Also E = (Σdeg)/2.
 9. **Relations:** rewrite the defining equation symmetrically before testing; reflexivity must hold for EVERY element, symmetry is an algebraic rearrangement (JMI 2025 Q19).
 10. **Existence = one example:** disjoint sets make intersections empty (finite); √2 + (1 − √2) = 1 (JMI 2025 Q20).
 11. **Factorial tails:** from 10!, every factorial ends 00; sum only 1!…9! = 409113 for last-two-digit questions (JMI 2023 Q19).

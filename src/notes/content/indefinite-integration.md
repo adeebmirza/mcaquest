@@ -165,7 +165,7 @@ Area = ∫₀⁴(2√x − x)dx = (4/3)x^(3/2) − x²/2 evaluated = 32/3 − 8 
 3. **Numerator = denominator's derivative ⇒ ln|denominator|**, adjust constants if proportional.
 4. **ILATE picks u in parts;** but any integrable package can be dv (tan x sec²x → tan²x/2).
 5. **eˣ bracket ⇒ hunt for f + f′** ⇒ answer eˣf. Same with e^(ax): a·f + f′.
-6. **Substitute t = x³ (or x²) when f(x³) appears** — convert x⁵dx to (1/3)t·dt packages before parts.
+6. **Substitute t = x³ (or x²) when f(x³) appears** — convert x⁵ dx to (1/3)t·dt packages before parts.
 7. **Symmetric limits: check odd FIRST.** Odd ⇒ 0 without any integration (log-ratio and x³ types). Even ⇒ 2∫₀ᵃ.
 8. **Periodic integrand over many periods ⇒ n × one-period integral.** {x} has period 1.
 9. **x·(symmetric trig) over [0, π] ⇒ King** replaces x by π/2.
@@ -176,7 +176,7 @@ Area = ∫₀⁴(2√x − x)dx = (4/3)x^(3/2) − x²/2 evaluated = 32/3 − 8 
 ## FAQ — PYQ Patterns
 
 ### Q: How do I integrate (x²−1)/(x³√(2x⁴−2x²+1))?
-Factor x⁴ out of the root: integrand = (x²−1)/(x⁵√(2−2/x²+1/x⁴)); u = 2−2/x²+1/x⁴ gives du = 4(x²−1)/x⁵dx ⇒ (1/2)√u + C. NIMCET 2022 Q27.
+Factor x⁴ out of the root: integrand = (x²−1)/(x⁵√(2−2/x²+1/x⁴)); u = 2−2/x²+1/x⁴ gives du = 4(x²−1)/x⁵ dx ⇒ (1/2)√u + C. NIMCET 2022 Q27.
 
 ### Q: What about (x⁵−x)^(1/5)/x⁶?
 Same trick: = (1−x⁻⁴)^(1/5)/x⁵; u = 1−x⁻⁴, du = 4x⁻⁵dx ⇒ (5/24)(1−1/x⁴)^(6/5) + C. CUET 2024 Q43.

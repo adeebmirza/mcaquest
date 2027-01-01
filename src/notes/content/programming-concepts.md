@@ -42,7 +42,7 @@ flowchart TD
   G --> K["Stop at first error"]
 ```
 
-A **compiler detects syntax errors** (JMI 2024 Q74) — grammar violations like a missing semicolon or undeclared identifier. **Logical errors** (wrong formula, wrong condition — `area = 2*pi*r` instead of `pi*r²`) compile fine and surface only at run time as wrong output; **runtime errors** (divide by zero, null dereference) crash during execution. After compilation, the **linker** combines object files + libraries into one executable (resolving external symbols like printf); the **loader** places the executable into memory and starts it.
+A **compiler detects syntax errors** (JMI 2024 Q74) — grammar violations like a missing semicolon or undeclared identifier. **Logical errors** (wrong formula, wrong condition — area = 2πr instead of πr²) compile fine and surface only at run time as wrong output; **runtime errors** (divide by zero, null dereference) crash during execution. After compilation, the **linker** combines object files + libraries into one executable (resolving external symbols like printf); the **loader** places the executable into memory and starts it.
 
 > **Trick:** Error ladder — syntax: caught by compiler; runtime: crashes while running; logical: runs "successfully" but gives wrong answers. Compilers can never catch logical errors, because intent is not in the grammar.
 

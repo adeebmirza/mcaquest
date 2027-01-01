@@ -89,7 +89,7 @@ int main(void){
 
 Trace: a becomes {10, 20, 14}; the loop prints **10 20 14** (JMI 2022 Q9 — a[1] overwrite, no error). Elements are freely assignable; only the array *name* is non-modifiable (`a++` illegal, `p++` fine).
 
-**sizeof array vs pointer:** `int a[5];` → sizeof(a) = 20, sizeof(a[0]) = 4, count = sizeof(a)/sizeof(a[0]) = 5. `int *p = a;` → sizeof(p) = 8 (64-bit) / 4 (32-bit). Inside `void f(int a[])` the parameter **is a pointer** — sizeof gives pointer size, so pass the length separately.
+**sizeof array vs pointer:** `int a[5];` → sizeof(a) = 20, sizeof(a[0]) = 4, count = sizeof(a)/sizeof(a[0]) = 5. `int *p = a;` → sizeof(p) = 8 (64-bit) or 4 (32-bit). Inside `void f(int a[])` the parameter **is a pointer** — sizeof gives pointer size, so pass the length separately.
 
 **2D arrays are row-major:** `int m[2][3] = {{1,2,3},{4,5,6}};` stores 1 2 3 4 5 6 contiguously. `m[1][2]` = \*(\*(m+1)+2) = **6**; address = base + (i×3 + j)×4. Worked: with base 2000, m[1][2] sits at 2000 + (1×3+2)×4 = **2020**. m decays to pointer-to-row, so m+1 jumps 12 bytes (a whole row), while \*m+1 jumps 4 (one int).
 

@@ -51,7 +51,7 @@ Recursion & function-call management (activation records on the call stack), Tow
 | × ÷ % | medium | left to right |
 | + − | low | left to right |
 
-Associativity decides ties: `a − b − c` = `(a − b) − c` (left), but `a ^ b ^ c` = `a ^ (b ^ c)` (right). The asymmetry is mathematical, not arbitrary: (2³)² = 64 while 2^(3²) = 512, and convention reads towers of exponents top-down. In conversion algorithms this means: on equal precedence, pop the stack top **unless the incoming operator is right-associative** — for `2^3^2`, the second `^` does *not* evict the first, giving postfix `2 3 2 ^ ^` = 2^9 = 512.
+Associativity decides ties: a − b − c = (a − b) − c (left), but a ^ b ^ c = a ^ (b ^ c) (right). The asymmetry is mathematical, not arbitrary: (2³)² = 64 while 2^(3²) = 512, and convention reads towers of exponents top-down. In conversion algorithms this means: on equal precedence, pop the stack top **unless the incoming operator is right-associative** — for 2^3^2, the second `^` does *not* evict the first, giving postfix 2 3 2 ^ ^ = 2^9 = 512.
 
 ## 3. Infix → Postfix (Shunting-Yard with a Stack)
 
@@ -101,12 +101,12 @@ Postfix: **AB+C×D−**.
 B × C binds first, D ÷ E next, then left-to-right + and −: **ABC×+DE÷−**. Check by evaluating shape: ((A + (B×C)) − (D÷E)). ✓
 
 ### Worked Example 3 — equal precedence, left associativity
-`A − B + C`: on `+`, the top `−` has equal precedence and `+` is left-associative → pop `−` first. Output **AB−C+** = (A−B)+C. If you wrongly kept `−` on the stack you'd emit ABC+− = A−(B+C) — a different value. Equal-precedence handling is where most conversion errors happen.
+A − B + C: on `+`, the top `−` has equal precedence and `+` is left-associative → pop `−` first. Output **AB−C+** = (A−B)+C. If you wrongly kept `−` on the stack you'd emit ABC+− = A−(B+C) — a different value. Equal-precedence handling is where most conversion errors happen.
 
 ### Infix → Prefix
 Mirror method: reverse the infix (swapping `(` ↔ `)`), run the postfix algorithm with associativity ties flipped, then reverse the result. Direct shortcut for simple cases: fully parenthesize, then move each operator before its operands.
 
-`(A + B) × C − D` → fully parenthesized `(((A+B)×C)−D)` → **−×+ABCD**. Verify: − ( × ( + A B ) C ) D = (A+B)×C − D ✓. Similarly `A + B × C` → **+A×BC**.
+(A + B) × C − D → fully parenthesized (((A+B)×C)−D) → **−×+ABCD**. Verify: − ( × ( + A B ) C ) D = (A+B)×C − D ✓. Similarly A + B × C → **+A×BC**.
 
 > **Trick:** Postfix = operators in the order they *execute*; prefix = operators moved to the front of their operand groups. No parentheses are ever needed in either form — precedence and position encode everything, which is why compilers and calculators use them.
 
@@ -126,9 +126,9 @@ Scan left to right: operand → push; operator → pop **two** (first pop = righ
 Answer: **48**.
 
 ### Worked Example 5 — division order and exponents
-`6 2 ÷` → pop 2 (right), pop 6 (left) → 6 ÷ 2 = **3**. `2 3 2 ^ ^` → inner ^ pops 2, 3 → 3² = 9; outer ^ pops 9, 2 → 2⁹ = **512** — confirming the right-associative conversion of 2^3^2.
+6 2 ÷ → pop 2 (right), pop 6 (left) → 6 ÷ 2 = **3**. 2 3 2 ^ ^ → inner ^ pops 2, 3 → 3² = 9; outer ^ pops 9, 2 → 2⁹ = **512** — confirming the right-associative conversion of 2^3^2.
 
-> **Trap:** For − and ÷ the operand order matters: `6 2 −` = 6 − 2 = 4, not 2 − 6. Second-popped is the left operand.
+> **Trap:** For − and ÷ the operand order matters: 6 2 − = 6 − 2 = 4, not 2 − 6. Second-popped is the left operand.
 
 ## 5. Parenthesis Balancing
 

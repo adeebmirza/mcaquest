@@ -230,7 +230,7 @@ Undirected Kₙ: n(n−1)/2 edges; directed: n(n−1). Handshaking: Σdeg = 2E �
 ## Quick Revision Sheet
 
 - Σdeg = 2E; complete undirected graph: n(n−1)/2 edges; odd-degree vertices come in pairs.
-- Matrix Θ(V²), edge check O(1), dense graphs; list Θ(V+E), sparse graphs; Σlist lengths E (directed) / 2E (undirected).
+- Matrix Θ(V²), edge check O(1), dense graphs; list Θ(V+E), sparse graphs; Σlist lengths E for directed / 2E for undirected.
 - BFS: queue, level order, O(V+E), unweighted shortest paths, bipartite check; mark visited at enqueue.
 - DFS: stack/recursion, O(V+E), backtracking, topo sort, SCC, cycle detection; distances not shortest.
 - Connected: path between all pairs; strongly connected: directed paths both ways for every pair.

@@ -29,7 +29,7 @@ Divide by 6: x²/2 + y²/3 = 1. The **larger denominator 3 is under y²** → ma
 
 > **Trap:** Don't assume a² is under x². "a" always means the **semi-major** axis — find the bigger denominator first, then name it a². Half of all ellipse orientation mistakes die here.
 
-> **Remember:** e = √(1 − minor²/major²) regardless of orientation. Circle is the e → 0 limit (a = b).
+> **Remember:** e = √(1 − b²/a²) regardless of orientation (b = semi-minor, a = semi-major). Circle is the e → 0 limit (a = b).
 
 ## 2. Building the Ellipse from e + Directrix (or Foci)
 
@@ -143,7 +143,7 @@ x²/a² + y²/b² = c²/(a²−b²) + c²/(a²−b²) = 2c²/(a²−b²) = 1 ⇒
 
 ## Shortcut Tricks & Exam Hacks
 
-1. **Bigger denominator = major axis.** Read orientation before anything else; e = √(1 − minor²/major²).
+1. **Bigger denominator = major axis.** Read orientation before anything else; e = √(1 − b²/a²).
 2. **b² = a²(1 − e²)** for ellipse; c² = a² − b². Hyperbola flips both signs — keep them separate.
 3. **Directrix a/e, focus ae:** product = a², ratio = e². Two data points → ellipse in one line.
 4. **Foci + one point given ⇒ e = (foci distance)/(sum of distances from the point).** No equation-building (NIMCET 2024 Q16: 2√17/18).

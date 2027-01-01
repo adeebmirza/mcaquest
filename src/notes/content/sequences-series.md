@@ -70,7 +70,7 @@ CUET 2026 turned infinite GPs into a matching question with four disguises (CUET
 
 **Pattern C — product with GP exponents:** 6^(1/2) × 6^(1/4) × 6^(1/8) × … = 6^(1/2+1/4+1/8+…) = 6¹ = **6**. Products add exponents; the exponent is itself an infinite GP.
 
-**Pattern D:** 8 + 4√2 + 4 + … has r = 1/√2, so S = 8/(1 − 1/√2) = 8√2/(√2−1) = **8(2+√2)**.
+**Pattern D:** 8 + 4√2 + 4 + … has r = 1/√2, so S = 8/(1 − 1/√2) = (8√2)/(√2−1) = **8(2+√2)**.
 
 **Finite GP in disguise (NIMCET 2024 Q11):** x = 1 + ⁶√2 + ⁶√4 + ⁶√8 + ⁶√16 + ⁶√32. Put t = 2^(1/6); then x = 1 + t + t² + t³ + t⁴ + t⁵ = (t⁶−1)/(t−1) = (2−1)/(t−1) = 1/(t−1). So 1 + 1/x = 1 + (t−1) = t, and (1 + 1/x)²⁴ = t²⁴ = 2⁴ = **16**.
 

@@ -9,7 +9,7 @@ This note is the NIMCET-flavoured toolkit: C fundamentals plus the bit-manipulat
 | char | 1 byte | −128 … 127 (unsigned: 0…255) |
 | short | 2 bytes | −32768 … 32767 |
 | int | 4 bytes (2 on old 16-bit Turbo C) | −2³¹ … 2³¹−1 |
-| long | 4 (Windows) / 8 (Linux 64-bit) | platform-dependent |
+| long | 4 on Windows / 8 on 64-bit Linux | platform-dependent |
 | long long | 8 bytes | −2⁶³ … 2⁶³−1 |
 | float | 4 bytes | ≈ ±1.18×10⁻³⁸ … 3.4×10³⁸, ~7 digits |
 | double | 8 bytes | ≈ ±2.2×10⁻³⁰⁸ … 1.8×10³⁰⁸, ~15 digits |

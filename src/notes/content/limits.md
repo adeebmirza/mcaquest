@@ -68,7 +68,7 @@ The core standard limits (x in **radians**, always):
 > **Trap:** Strictly, √(sin²x) = |sin x|, so the two-sided limit is +√2 from the right and −√2 from the left. The exam intends the right-hand value √2 (the keyed answer). If a future question offers "does not exist" alongside √2 for this exact form, check whether x→0⁺ is specified.
 
 **Example 6 (NIMCET 2026 Q39):** lim(x→0) |x|·ln(1 + |sin 2x|)/(x²(|x| + 3)).
-As x → 0: ln(1 + |sin 2x|) ≈ |sin 2x| ≈ 2|x|. So the expression ≈ |x|·2|x|/(x²·3) = 2|x|²/(3x²) = **2/3**, identical from both sides — the limit exists and equals 2/3. The absolute values are harmless because |x|² = x².
+As x → 0: ln(1 + |sin 2x|) ≈ |sin 2x| ≈ 2|x|. So the expression ≈ |x|·2|x|/(x²·3) = 2x²/(3x²) = **2/3**, identical from both sides — the limit exists and equals 2/3. The absolute values are harmless because |x|² = x².
 
 **Sandwich (squeeze) theorem:** if g(x) ≤ f(x) ≤ h(x) near a and g, h both → L, then f → L. Classic use: x·sin(1/x) is squeezed between −|x| and |x|, so it → 0 even though sin(1/x) has no limit. This is the engine behind every "x^α sin(1/x^β)" continuity question.
 
@@ -232,7 +232,7 @@ When terms cancel to a high order: (eˣ − e⁻ˣ − 2x)/(1 − cos x) → 0 b
 Compute the limit: ln(1+4x)/x → 4, (ln(4+x) − ln4)/x → 1/4, x/sin x → 1, (1−cos³x)/(x sin2x) → 3/4. CUET 2024 Q40.
 
 ### Q: What about limits with absolute values and logs mixed, like |x| ln(1+|sin 2x|)/(x²(|x|+3))?
-Replace ln(1+t) by t and |sin 2x| by 2|x|: the expression → 2|x|²/(3x²) = 2/3 from both sides, so the limit exists. NIMCET 2026 Q39.
+Replace ln(1+t) by t and |sin 2x| by 2|x|: the expression → 2x²/(3x²) = 2/3 from both sides, so the limit exists. NIMCET 2026 Q39.
 
 ### Q: How do I do √(1 − cos 2x)/x?
 1 − cos 2x = 2sin²x ⇒ √2·sin x/x → √2 (right-hand value; the exam keys √2). CUET 2024 Q39.
