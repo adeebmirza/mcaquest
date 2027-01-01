@@ -19,3 +19,15 @@ export function scrollToTop(immediate = false) {
   if (lenis) lenis.scrollTo(0, { immediate })
   else window.scrollTo({ top: 0, behavior: immediate ? 'auto' : 'smooth' })
 }
+
+export function scrollToId(id: string, immediate = false) {
+  const el = document.getElementById(id)
+  if (!el) return
+  if (lenis) lenis.scrollTo(el, { offset: -80, immediate })
+  else el.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth', block: 'start' })
+}
+
+// Ref-counted: the reading mode and the question preview can both hold a lock.
+let locks = 0
+export function stopScroll() { locks++; lenis?.stop() }
+export function startScroll() { locks = Math.max(0, locks - 1); if (!locks) lenis?.start() }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useExam } from '../examContext.ts'
 import { topicCapacityLabel } from '../gen/index.ts'
+import { hasNotes } from '../notes/index.ts'
 import { getTopicStats } from '../store.ts'
 import { EASE } from '../motion.tsx'
 import { TEXT } from '../constants/text.ts'
@@ -35,6 +36,9 @@ export default function SubjectPage({ id }: { id: string }) {
           </div>
         </div>
         <a href={href(`/setup/subject/${subject.id}`)} className="btn btn-primary">{TEXT.subject.testSubject}</a>
+        {subject.chapters.some(ch => ch.topics.some(t => hasNotes(t.id))) && (
+          <a href={href('/notes')} className="btn btn-ghost">{TEXT.notes.subjectCta}</a>
+        )}
       </div>
 
       <div className="section">
@@ -77,6 +81,7 @@ export default function SubjectPage({ id }: { id: string }) {
                         <span className="topic-name">{t.name}</span>
                         <span className="topic-meta">
                           {st && <span className="mastery" title={TEXT.subject.best(st.bestPct)}><span style={{ width: `${st.bestPct}%` }} /></span>}
+                          {hasNotes(t.id) && <span className="notes-badge">{TEXT.notes.notesTab}</span>}
                           {pyqCount > 0 && <span className="pyq-badge">{TEXT.common.pyqCount(pyqCount)}</span>}
                           <span className="topic-cap">{TEXT.common.questionCapacity(capacity)}</span>
                           <span className="caret" style={{ color: 'var(--faint)', fontSize: 12 }}>{TEXT.icons.forward}</span>

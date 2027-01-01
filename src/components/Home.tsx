@@ -37,6 +37,7 @@ export default function Home() {
             <motion.div className="hero-actions" variants={heroItem}>
               <Magnetic><a href={href('/setup/full')} className="btn btn-primary btn-lg">{TEXT.home.startFullMock(EXAM.totalQuestions, EXAM.durationMin)}</a></Magnetic>
               <a href={href('/pyq')} className="btn btn-ghost btn-lg">{TEXT.home.browsePyqs(PYQ_YEARS.length)}</a>
+              <a href={href('/notes')} className="btn btn-ghost btn-lg">{TEXT.notes.subjectCta}</a>
             </motion.div>
             <motion.div variants={heroItem}><Countdown /></motion.div>
           </motion.div>

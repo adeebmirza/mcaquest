@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useExam } from '../examContext.ts'
 import QuestionCard from './QuestionCard.tsx'
 import { TEXT } from '../constants/text.ts'
 import { examShortLabel } from '../seo.ts'
+import { scrollToId } from '../scroll.ts'
 
 export default function PYQPage({ initialYear }: { initialYear?: string | null }) {
   const { exam, href } = useExam()
@@ -11,6 +12,16 @@ export default function PYQPage({ initialYear }: { initialYear?: string | null }
   const year = exam.PYQ_YEARS.includes(y) ? y : exam.PYQ_YEARS[0]
   const [subject, setSubject] = useState('all')
   const [search, setSearch] = useState('')
+  // Deep link from study notes: /{exam}/pyq/{year}/#q-{n}
+  const hashN = Number(location.hash.match(/^#q-(\d+)$/)?.[1] || 0)
+
+  useEffect(() => {
+    if (!hashN) return
+    // Immediate: an animated scroll across a whole paper gets derailed by lazy images
+    // loading mid-flight, and a 1s flyby past 100 questions is not what a deep link wants.
+    const t = setTimeout(() => scrollToId(`q-${hashN}`, true), 150)
+    return () => clearTimeout(t)
+  }, [hashN, year])
 
   const list = useMemo(() => {
     let l = exam.pyqsOfYear(year, subject)
@@ -89,7 +100,9 @@ export default function PYQPage({ initialYear }: { initialYear?: string | null }
           <div className="empty"><div className="big">{TEXT.icons.search}</div>{TEXT.pyq.empty}</div>
         ) : (
           list.map((q, i) => (
-            <QuestionCard key={q.id} q={q} index={i} mode="browse" hueClass={`hue-${exam.getSubject(q.subject)?.color || 'amber'}`} />
+            <div key={q.id} id={`q-${q.n}`} className={`q-anchor ${q.n === hashN ? 'q-deeplink' : ''}`}>
+              <QuestionCard q={q} index={i} mode="browse" startRevealed={q.n === hashN} hueClass={`hue-${exam.getSubject(q.subject)?.color || 'amber'}`} />
+            </div>
           ))
         )}
       </div>

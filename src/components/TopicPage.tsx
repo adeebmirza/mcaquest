@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useExam } from '../examContext.ts'
 import { getTopicQuestions, topicCapacityLabel } from '../gen/index.ts'
+import { hasNotes } from '../notes/index.ts'
 import QuestionCard from './QuestionCard.tsx'
+import NotesView from './NotesView.tsx'
 import { Glider } from '../motion.tsx'
 import { TEXT } from '../constants/text.ts'
 import { examShortLabel } from '../seo.ts'
@@ -9,7 +11,8 @@ import { examShortLabel } from '../seo.ts'
 export default function TopicPage({ id }: { id: string }) {
   const { id: examId, exam, href } = useExam()
   const topic = exam.getTopic(id)
-  const [tab, setTab] = useState<'practice' | 'pyq'>('practice')
+  const notesAvailable = hasNotes(id)
+  const [tab, setTab] = useState<'notes' | 'practice' | 'pyq'>(notesAvailable ? 'notes' : 'practice')
   const [batch, setBatch] = useState(0)
   const [questions, setQuestions] = useState(() => topic ? getTopicQuestions(examId, id, 10, (Date.now() % 100000) + 1) : [])
   const [loading, setLoading] = useState(false)
@@ -52,6 +55,12 @@ export default function TopicPage({ id }: { id: string }) {
       </div>
 
       <div className="tabs rise d2" style={{ marginTop: 26 }}>
+        {notesAvailable && (
+          <button className={`tab ${tab === 'notes' ? 'active' : ''}`} onClick={() => setTab('notes')}>
+            {tab === 'notes' && <Glider id="topic-tabs" />}
+            <span className="tab-label">{TEXT.notes.notesTab}</span>
+          </button>
+        )}
         <button className={`tab ${tab === 'practice' ? 'active' : ''}`} onClick={() => setTab('practice')}>
           {tab === 'practice' && <Glider id="topic-tabs" />}
           <span className="tab-label">{TEXT.topic.practiceTab(questions.length)}</span>
@@ -63,6 +72,14 @@ export default function TopicPage({ id }: { id: string }) {
       </div>
 
       <div className="section" style={{ marginTop: 20 }}>
+        {tab === 'notes' && (
+          <>
+            <p className="section-sub" style={{ marginBottom: 16 }}>
+              {TEXT.notes.notesHint} <a href={href(`/notes/${id}`)} style={{ color: 'var(--amber)' }}>{TEXT.notes.openFull}</a>
+            </p>
+            <NotesView topicId={id} />
+          </>
+        )}
         {tab === 'practice' && (
           <>
             <p className="section-sub" style={{ marginBottom: 16 }}>

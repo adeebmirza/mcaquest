@@ -20,7 +20,16 @@ export function parsePath(pathname = location.pathname, search = location.search
   return { examId, prefixed, parts, query: new URLSearchParams(search), path: pathname }
 }
 
-export const withSlash = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, '') + '/')
+export const withSlash = (path: string) => {
+  if (path === '/') return '/'
+  const hi = path.indexOf('#')
+  const hash = hi >= 0 ? path.slice(hi) : ''
+  const base = hi >= 0 ? path.slice(0, hi) : path
+  const qi = base.indexOf('?')
+  const query = qi >= 0 ? base.slice(qi) : ''
+  const p = qi >= 0 ? base.slice(0, qi) : base
+  return p.replace(/\/+$/, '') + '/' + query + hash
+}
 
 function withExamPrefix(path: string) {
   if (path === '/') return '/'

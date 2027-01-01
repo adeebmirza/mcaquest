@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useExam } from '../examContext.ts'
 import { EASE } from '../motion.tsx'
 import { isCorrect } from '../testRules.ts'
+import { mathHtml } from '../math.ts'
 import { TEXT } from '../constants/text.ts'
 import type { Question } from '../types.ts'
 
@@ -16,12 +17,15 @@ interface QuestionCardProps {
   selected?: number | null
   onSelect?: (i: number) => void
   hueClass?: string
+  startRevealed?: boolean
 }
 
-export default function QuestionCard({ q, index, mode = 'browse', selected, onSelect, hueClass = '' }: QuestionCardProps) {
+export default function QuestionCard({ q, index, mode = 'browse', selected, onSelect, hueClass = '', startRevealed = false }: QuestionCardProps) {
   const { exam } = useExam()
-  const [revealed, setRevealed] = useState(false)
+  const [revealed, setRevealed] = useState(startRevealed)
   const [pick, setPick] = useState<number | null>(null)
+  // Same-paper hash changes retarget an already-mounted card; useState alone won't re-reveal it.
+  useEffect(() => { if (startRevealed) setRevealed(true) }, [startRevealed])
   const topic = q.topic ? exam.getTopic(q.topic) : undefined
   const showOutcome = mode === 'review' || (mode === 'browse' && revealed)
   const sel = mode === 'browse' ? pick : selected
@@ -67,7 +71,7 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
           {q.passage.text}
         </div>
       )}
-      <div className="q-text">{q.q}</div>
+      <div className="q-text" dangerouslySetInnerHTML={{ __html: mathHtml(q.q) }} />
       <div className="q-options">
         {q.options.map((opt, i) => {
           let cls = 'q-opt'
@@ -86,7 +90,7 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             >
               <span className="key">{KEYS[i]}</span>
-              <span>{opt}</span>
+              <span dangerouslySetInnerHTML={{ __html: mathHtml(String(opt)) }} />
             </motion.button>
           )
         })}
@@ -106,7 +110,7 @@ export default function QuestionCard({ q, index, mode = 'browse', selected, onSe
             transition={{ duration: 0.45, ease: EASE }}
             style={{ overflow: 'hidden' }}
           >
-            <div className="q-sol" style={{ marginTop: 0 }}><strong>{TEXT.question.solution}</strong>{q.sol}</div>
+            <div className="q-sol" style={{ marginTop: 0 }}><strong>{TEXT.question.solution}</strong><span dangerouslySetInnerHTML={{ __html: mathHtml(q.sol) }} /></div>
           </motion.div>
         )}
       </AnimatePresence>

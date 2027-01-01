@@ -20,6 +20,8 @@ import SubjectPage from './components/SubjectPage.tsx'
 import TopicPage from './components/TopicPage.tsx'
 import PYQPage from './components/PYQPage.tsx'
 import SyllabusPage from './components/SyllabusPage.tsx'
+import NotesIndex from './components/NotesIndex.tsx'
+import NotesPage from './components/NotesPage.tsx'
 import TestSetup from './components/TestSetup.tsx'
 import TestRunner from './components/TestRunner.tsx'
 import Results from './components/Results.tsx'
@@ -29,6 +31,7 @@ const EXAM_HUE = Object.fromEntries(TEXT.hub.cards.map(c => [c.id, c.hue]))
 
 const NAV = [
   { path: '/subjects', label: TEXT.common.subjects, key: 'subjects' },
+  { path: '/notes', label: TEXT.common.notes, key: 'notes' },
   { path: '/pyq', label: TEXT.common.pyqs, key: 'pyq' },
   { path: '/syllabus', label: TEXT.common.syllabus, key: 'syllabus' }
 ]
@@ -93,6 +96,7 @@ export default function App() {
   const backTopic = key === 'topic' ? ctx.exam.getTopic(route.parts[1]) : null
   const backHref = key === 'subject' ? href('/subjects')
     : key === 'topic' ? href(backTopic ? `/subject/${backTopic.subject.id}` : '/subjects')
+    : key === 'notes' ? href('/notes')
     : key === 'setup' ? href('/')
     : null
 
@@ -114,6 +118,8 @@ export default function App() {
     else if (key === 'subjects') seo = pageSeo({ kind: 'subjects', exam })
     else if (key === 'subject' && exam.getSubject(route.parts[1])) seo = pageSeo({ kind: 'subject', exam, subject: exam.getSubject(route.parts[1]) })
     else if (key === 'topic' && exam.getTopic(route.parts[1])) seo = pageSeo({ kind: 'topic', exam, topic: exam.getTopic(route.parts[1]) })
+    else if (key === 'notes' && route.parts[1] && exam.getTopic(route.parts[1])) seo = pageSeo({ kind: 'notes', exam, topic: exam.getTopic(route.parts[1]) })
+    else if (key === 'notes') seo = pageSeo({ kind: 'notes-index', exam })
     else if (key === 'pyq') {
       const y = Number(route.parts[1] || route.query.get('year'))
       seo = pageSeo({ kind: 'pyq', exam, year: exam.PYQ_YEARS.includes(y) ? y : exam.PYQ_YEARS[0] })
@@ -130,6 +136,7 @@ export default function App() {
   else if (key === 'topic') page = <TopicPage key={route.parts[1]} id={route.parts[1]} />
   else if (key === 'pyq') page = <PYQPage key={`${ctxExamId}-${route.parts[1] || 'latest'}`} initialYear={route.parts[1] || route.query.get('year')} />
   else if (key === 'syllabus') page = <SyllabusPage />
+  else if (key === 'notes') page = route.parts[1] ? <NotesPage key={`${ctxExamId}-${route.parts[1]}`} id={route.parts[1]} /> : <NotesIndex />
   else if (key === 'setup') page = <TestSetup key={`${ctxExamId}-${route.parts[1]}-${route.parts[2]}`} mode={(route.parts[1] || 'topic') as TestMode} id={route.parts[2]} />
   else if (key === 'test') page = session.test ? <TestRunner /> : <Home />
   else if (key === 'results') page = session.result ? <Results /> : <Home />

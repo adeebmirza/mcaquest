@@ -92,6 +92,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
     >
       <motion.div
         className="modal install-modal"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-label={t.title}

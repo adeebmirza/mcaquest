@@ -1,7 +1,7 @@
 const KEY = 'forge-theme'
 
-export function currentTheme() {
-  return document.documentElement.dataset.theme || 'dark'
+export function currentTheme(): 'dark' | 'light' {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
 }
 
 function setTheme(t: string) {

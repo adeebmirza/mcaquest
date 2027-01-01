@@ -205,6 +205,28 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
           breadcrumb([...crumbs, { name: 'Subjects', path: `${homePath}/subjects` }, { name: topic!.subject.name, path: `${homePath}/subject/${topic!.subject.id}` }, { name: topic!.name, path: `${homePath}/topic/${topic!.id}` }])
         ]
       }
+    case 'notes':
+      return {
+        title: `${topic!.name} Notes — ${short} 2027 Theory, Tricks & Solved Examples`,
+        description: `Complete ${topic!.name} notes for ${name}: full theory, formulas, shortcut tricks, worked examples and FAQs covering every previous-year question pattern. Free, no login.`,
+        path: `${homePath}/notes/${topic!.id}`,
+        robots: 'index,follow,max-image-preview:large',
+        jsonld: [
+          webPage({ name: `${topic!.name} Notes — ${short}`, description: `${topic!.name} study notes with theory, tricks, solved examples and PYQ-pattern FAQs for ${name}.`, path: `${homePath}/notes/${topic!.id}`, type: 'LearningResource' }),
+          breadcrumb([...crumbs, { name: 'Notes', path: `${homePath}/notes` }, { name: topic!.subject.name, path: `${homePath}/subject/${topic!.subject.id}` }, { name: topic!.name, path: `${homePath}/notes/${topic!.id}` }])
+        ]
+      }
+    case 'notes-index':
+      return {
+        title: `${short} 2027 Study Notes — Topic-wise Theory, Tricks & Examples`,
+        description: `Free topic-wise study notes for ${name}: complete theory, shortcut tricks, solved examples and PYQ-pattern FAQs for every computer science topic. Read, then practice.`,
+        path: `${homePath}/notes`,
+        robots: 'index,follow,max-image-preview:large',
+        jsonld: [
+          webPage({ name: `${short} Study Notes`, description: `Topic-wise notes for ${name} with theory, tricks, solved examples and FAQs.`, path: `${homePath}/notes`, type: 'CollectionPage' }),
+          breadcrumb([...crumbs, { name: 'Notes', path: `${homePath}/notes` }])
+        ]
+      }
     case 'pyq': {
       const count = exam!.pyqsOfYear(year!).length
       const suffix = exam!.id === 'cuet' ? ' (SCQP09)' : ''

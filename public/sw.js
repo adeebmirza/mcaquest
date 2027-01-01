@@ -85,9 +85,5 @@ self.addEventListener('fetch', event => {
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith('/assets/')) event.respondWith(cacheFirst(request))
     else if (url.pathname !== '/sw.js') event.respondWith(staleWhileRevalidate(request))
-    return
-  }
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(staleWhileRevalidate(request))
   }
 })
