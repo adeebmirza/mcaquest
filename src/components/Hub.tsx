@@ -77,6 +77,15 @@ export default function Hub() {
         </Stagger>
       </header>
 
+      <section className="container section" aria-labelledby="hub-admissions-title">
+        <div className="section-head"><h2 className="section-title" id="hub-admissions-title">{TEXT.admissions.hubHeading}</h2></div>
+        <nav className="hub-admissions-links" aria-labelledby="hub-admissions-title">
+          {CARDS.map(({ id }) => (
+            <a key={id} href={makeHref(id)('/admissions')} className="btn btn-ghost">{TEXT.admissions.exams[id].title}</a>
+          ))}
+        </nav>
+      </section>
+
       <section className="container section">
         <Reveal className="section-head"><h2 className="section-title">{TEXT.hub.systemTitle}</h2></Reveal>
         <Stagger className="subject-grid">

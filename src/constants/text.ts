@@ -1,5 +1,8 @@
 import type { ChapterWithSubject, ExamBundle, TopicWithContext } from '../types.ts'
+import { ADMISSIONS_TEXT } from './admissions.ts'
+
 export const TEXT = {
+  admissions: ADMISSIONS_TEXT,
   brand: {
     logo: '/brand-mark-96.webp',
     logoAlt: 'IntelliHelper',
@@ -32,6 +35,7 @@ export const TEXT = {
     subjects: 'Subjects',
     pyqs: 'PYQs',
     syllabus: 'Syllabus',
+    admissions: 'Admissions',
     notes: 'Notes',
     fullMock: 'Full Mock Test',
     mockTest: 'Mock Test',
@@ -193,6 +197,7 @@ export const TEXT = {
     total: 'Total'
   },
   hub: {
+    metaDescription: 'Prepare for NIMCET, CUET PG MCA and Jamia MCA 2027 with free mocks, solved PYQs and study notes. Compare colleges, past cutoffs and published fees.',
     highlights: ['Free forever', 'No login needed', 'Works on any device'],
     highlightsLabel: 'Why students use MCAQuest',
     pickExam: 'Pick your exam',

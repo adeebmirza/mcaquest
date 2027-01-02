@@ -1,3 +1,4 @@
+import { TEXT } from './constants/text.ts'
 import { EXAMS } from './data/exams.ts'
 import type { ExamBundle, ExamMeta, PageSeo, SeoRequest } from './types.ts'
 
@@ -149,11 +150,11 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
     case 'hub':
       return {
         title: 'MCAQuest — NIMCET, CUET PG & JMI MCA 2027 Prep, PYQs & Mocks',
-        description: 'Free NIMCET, CUET PG MCA & JMI MCA 2027 prep: solved previous-year papers, topic-wise practice banks and full-length CBT mock tests. No login needed.',
+        description: TEXT.hub.metaDescription,
         path: '/',
         robots: 'index,follow,max-image-preview:large',
         jsonld: [
-          webPage({ name: SITE.name, description: SITE.tagline, path: '/' }),
+          webPage({ name: SITE.name, description: TEXT.hub.metaDescription, path: '/' }),
           {
             '@context': 'https://schema.org',
             '@type': 'ItemList',
@@ -186,6 +187,20 @@ export function pageSeo({ kind, exam, year, subject, topic }: SeoRequest): PageS
           breadcrumb([...crumbs, { name: 'Syllabus', path: `${homePath}/syllabus` }])
         ]
       }
+    case 'admissions': {
+      const { seoTitle: title, seoDescription: description } = TEXT.admissions.exams[exam!.id]
+      const path = `${homePath}/admissions`
+      return {
+        title,
+        description,
+        path,
+        robots: 'index,follow,max-image-preview:large',
+        jsonld: [
+          webPage({ name: title, description, path, type: exam!.id === 'jmi' ? 'WebPage' : 'CollectionPage' }),
+          breadcrumb([...crumbs, { name: TEXT.common.admissions, path }])
+        ]
+      }
+    }
     case 'subjects':
       return {
         title: `${short} 2027 Subjects & Chapters — Topic-wise Practice`,

@@ -6,7 +6,9 @@ import { renderToString } from 'react-dom/server'
 import { marked } from 'marked'
 import { JSDOM } from 'jsdom'
 import { createServer } from 'vite'
+import { TEXT } from '../src/constants/text.ts'
 import { EXAMS } from '../src/data/exams.ts'
+import { withSlash } from '../src/router.ts'
 import { SITE, pageSeo, headTags, absoluteUrl, examShortLabel } from '../src/seo.ts'
 import { noteTextHtml, slug } from '../src/notes/render.ts'
 
@@ -45,10 +47,11 @@ const hasNotes = id => noteIds.has(id)
 const dist = join(root, 'dist')
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
-const routes = [{ seo: pageSeo({ kind: 'hub' }), priority: '1.0' }]
+const routes = [{ seo: pageSeo({ kind: 'hub' }), priority: '1.0', renderApp: true }]
 for (const exam of Object.values(EXAMS)) {
   routes.push({ seo: pageSeo({ kind: 'home', exam }), priority: '0.9' })
   routes.push({ seo: pageSeo({ kind: 'syllabus', exam }), priority: '0.8' })
+  routes.push({ seo: pageSeo({ kind: 'admissions', exam }), priority: '0.8', renderApp: true })
   routes.push({ seo: pageSeo({ kind: 'subjects', exam }), priority: '0.7' })
   routes.push({ seo: pageSeo({ kind: 'notes-index', exam }), priority: '0.8' })
   // Prerendered so the route returns 200 (not 404) for crawlers and direct loads;
@@ -92,8 +95,12 @@ function notesBody(exam, topic, section = 'notes') {
   const md = readFileSync(join(root, 'src/notes/content', `${id}.md`), 'utf8')
   const html = noteTextHtml(md, m => marked.parse(m, { async: false }))
   const toc = [...md.matchAll(/^## (.+)$/gm)].map(m => ({ title: m[1].trim().replace(/^\d+[.)]\s+/, ''), id: slug(m[1]) }))
-  const dom = ssrGlobals(`http://localhost/${exam.id}/${section}/${id}/`)
-  ssrSeed.current = { topic: id, html, toc }
+  return appBody(`/${exam.id}/${section}/${id}/`, { topic: id, html, toc })
+}
+
+function appBody(path, note = null) {
+  const dom = ssrGlobals(`http://localhost${path}`)
+  ssrSeed.current = note
   try {
     return renderToString(React.createElement(App))
   } finally {
@@ -102,21 +109,22 @@ function notesBody(exam, topic, section = 'notes') {
   }
 }
 
-function renderRoute(seo, notes) {
+function renderRoute(seo, notes, renderApp) {
   let html = template
   for (const re of MANAGED) html = html.replace(re, '')
-  html = html.replace('</head>', `    ${headTags(seo)}\n  </head>`)
-  if (notes) html = html.replace('<div id="root"></div>', `<div id="root">${notesBody(notes.exam, notes.topic, notes.section)}</div>`)
+  html = html.replace('</head>', () => `    ${headTags(seo)}\n  </head>`)
+  const body = notes ? notesBody(notes.exam, notes.topic, notes.section) : renderApp ? appBody(withSlash(seo.path)) : null
+  if (body) html = html.replace('<div id="root"></div>', () => `<div id="root" data-prerendered-path="${withSlash(seo.path)}">${body}</div>`)
   return html
 }
 
 const today = new Date().toISOString().slice(0, 10)
 const urls = []
-for (const { seo, priority, notes, noSitemap, writePath } of routes) {
+for (const { seo, priority, notes, renderApp, noSitemap, writePath } of routes) {
   const path = writePath || seo.path
   const file = path === '/' ? join(dist, 'index.html') : join(dist, path, 'index.html')
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, renderRoute(seo, notes))
+  writeFileSync(file, renderRoute(seo, notes, renderApp))
   if (!noSitemap) urls.push(`  <url>\n    <loc>${absoluteUrl(path)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority}</priority>\n  </url>`)
 }
 
@@ -139,6 +147,7 @@ const llms = [
 ]
 for (const exam of examList) {
   llms.push(`- [${examShortLabel(exam)} 2027 Preparation](${absoluteUrl(`/${exam.id}`)}): ${exam.EXAM.name} hub — syllabus, study notes, PYQs ${exam.yearsLabel}, topic practice and free timed mock tests`)
+  llms.push(`- [${TEXT.admissions.exams[exam.id].title}](${absoluteUrl(`/${exam.id}/admissions`)}): ${TEXT.admissions.directoryDescription}`)
 }
 llms.push('', '## Study notes', '')
 for (const exam of examList) {

@@ -251,7 +251,7 @@ export interface PageSeo {
 }
 
 export interface SeoRequest {
-  kind: 'hub' | 'home' | 'syllabus' | 'subjects' | 'subject' | 'topic' | 'notes' | 'notes-index' | 'pyq' | 'setup' | 'other'
+  kind: 'hub' | 'home' | 'syllabus' | 'admissions' | 'subjects' | 'subject' | 'topic' | 'notes' | 'notes-index' | 'pyq' | 'setup' | 'other'
   exam?: ExamBundle
   year?: number
   subject?: Subject

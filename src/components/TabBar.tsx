@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { useExam } from '../examContext.ts'
 import { TEXT } from '../constants/text.ts'
-import { IconHome, IconBook, IconBolt, IconFile, IconList } from './icons.tsx'
+import { IconHome, IconBook, IconBolt, IconFile, IconList, IconCollege } from './icons.tsx'
 
 export default function TabBar({ routeKey }: { routeKey: string }) {
   const { href } = useExam()
@@ -10,7 +10,8 @@ export default function TabBar({ routeKey }: { routeKey: string }) {
     { path: '/subjects', label: TEXT.common.subjects, Icon: IconBook, active: ['subjects', 'subject', 'topic'].includes(routeKey) },
     { path: '/setup/full', label: TEXT.navigation.mockTab, Icon: IconBolt, active: routeKey === 'setup', center: true },
     { path: '/pyq', label: TEXT.common.pyqs, Icon: IconFile, active: routeKey === 'pyq' },
-    { path: '/syllabus', label: TEXT.common.syllabus, Icon: IconList, active: routeKey === 'syllabus' }
+    { path: '/syllabus', label: TEXT.common.syllabus, Icon: IconList, active: routeKey === 'syllabus' },
+    { path: '/admissions', label: TEXT.common.admissions, Icon: IconCollege, active: routeKey === 'admissions' }
   ]
   return (
     <nav className="tabbar" aria-label={TEXT.navigation.primary}>

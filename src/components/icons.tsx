@@ -67,3 +67,11 @@ export const IconOffline = () => (
 export const IconExpand = () => (
   <svg {...props}><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M16 3h3a2 2 0 0 1 2 2v3" /><path d="M8 21H5a2 2 0 0 1-2-2v-3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
 )
+
+export const IconCollege = () => (
+  <svg {...props}><path d="M3 9h18L12 3 3 9Zm1 11h16M6 10v7m4-7v7m4-7v7m4-7v7" /></svg>
+)
+
+export const IconExternal = () => (
+  <svg {...props} width={14} height={14}><path d="M13 5h6v6m0-6-8 8" /><path d="M11 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" /></svg>
+)

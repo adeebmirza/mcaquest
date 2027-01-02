@@ -88,13 +88,13 @@ export function Magnetic({ children, strength = 0.25, className = '' }: { childr
 export function Counter({ to, format = v => `${v}`, duration = 1.4, className = '' }: { to: number; format?: (v: number) => string; duration?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '-30px' })
-  const [val, setVal] = useState(0)
+  const [val, setVal] = useState<number>()
   useEffect(() => {
     if (!inView) return
     const controls = animate(0, to, { duration, ease: EASE, onUpdate: v => setVal(v) })
     return () => controls.stop()
   }, [inView, to, duration])
-  return <span ref={ref} className={className}>{format(Math.round(val))}</span>
+  return <span ref={ref} className={className}>{format(Math.round(val ?? to))}</span>
 }
 
 // Shared layout-animated glider for tab groups / nav pills.

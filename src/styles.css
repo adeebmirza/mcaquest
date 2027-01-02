@@ -1482,6 +1482,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .hero-badge span { color: var(--green); }
 .hub-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+.hub-admissions-links { display: flex; flex-wrap: wrap; gap: 10px; }
 #exam-cards { scroll-margin-top: calc(var(--nav-h) + 16px); }
 .not-found { padding: 48px 20px; }
 .not-found .big { font-family: var(--font-display); font-size: 56px; font-weight: 700; color: var(--violet); letter-spacing: -0.03em; }
@@ -1515,3 +1516,198 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 :root { --faint: oklch(0.74 0.02 280); }
 :root[data-theme='light'] { --faint: oklch(0.46 0.02 280); }
 :root[data-theme='light'] .theme-toggle { color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ---------- MCA admissions ---------- */
+.admissions-page { max-width: 1120px; }
+.admissions-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: clamp(24px, 5vw, 58px) 0 30px;
+}
+.admission-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--violet);
+  font-size: 13px;
+  font-weight: 700;
+}
+.admissions-hero h1 {
+  margin: 10px 0;
+  font: 700 clamp(34px, 5vw, 57px)/1.07 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.admissions-hero p, .admission-results-heading p {
+  color: var(--muted);
+  margin: 0;
+  max-width: 66ch;
+}
+.admission-exams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.admission-exams a {
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.admission-exams a:hover, .admission-exams a[aria-current] {
+  background: color-mix(in srgb, var(--violet) 13%, transparent);
+  color: var(--violet);
+}
+.admission-controls {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: clamp(16px, 3vw, 27px);
+}
+.admission-results-heading h2, .admission-references h2 {
+  margin: 0 0 5px;
+  font: 650 23px/1.3 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.admission-results-heading p, .admission-cutoff-note { font-size: 14px; }
+.admission-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+.admission-filters:has(.admission-search) { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); }
+.admission-filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.admission-filters input, .admission-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--text);
+  font: 500 14px var(--font-body);
+}
+.admission-filters input::placeholder { color: var(--faint); }
+.admission-filters :focus-visible, .admission-exams a:focus-visible, .admission-source:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.admission-cutoff-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.admission-cutoff-note p { margin: 0; }
+.admission-count { margin: 18px 0 8px; color: var(--muted); font-size: 13px; }
+.admission-comparison { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.admission-columns, .admission-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  padding: 17px 21px;
+}
+.admission-columns {
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.admission-programmes, .admission-references ul { margin: 0; padding: 0; list-style: none; }
+.admission-row + .admission-row { border-top: 1px solid var(--line); }
+.admission-institute {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.admission-thumbnail {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--violet);
+}
+.admission-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.admission-thumbnail:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.admission-institute h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.35; }
+.admission-row p {
+  margin: 3px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.admission-mobile-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.admission-value {
+  font: 700 clamp(18px, 2.5vw, 24px)/1.13 var(--font-display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.admission-value span { color: var(--muted); font-size: 0.7em; letter-spacing: 0; }
+.admission-row .admission-missing { color: var(--faint); }
+.admission-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 27px;
+  color: var(--violet);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admission-source svg { flex: none; }
+.admission-empty { padding: 22px; border: 1px dashed var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+.admission-empty p { margin: 0 0 8px; }
+.admission-references { margin-top: 29px; }
+.admission-references ul { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.admission-photo-credits { margin-top: 12px; color: var(--muted); font-size: 13px; }
+.admission-photo-credits summary { width: fit-content; cursor: pointer; font-weight: 650; }
+.admission-photo-credits ul { display: grid; margin-top: 6px; }
+.admission-photo-credits li > a { color: var(--violet); }
+.admission-photo-credits p { margin-bottom: 0; }
+
+@media (max-width: 660px) {
+  .admissions-hero { padding-top: 16px; gap: 16px; }
+  .admission-filters, .admission-filters:has(.admission-search) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admission-search { grid-column: 1 / -1; }
+  .admission-columns { display: none; }
+  .admission-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 15px; }
+  .admission-institute { grid-column: 1 / -1; grid-template-columns: 72px minmax(0, 1fr); }
+  .admission-mobile-label { position: static; display: block; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: 12px; font-weight: 650; margin-bottom: 4px; }
+  .admission-row .admission-source { min-height: 34px; }
+}
+@media (max-width: 360px) {
+  .tabbar-item { font-size: 9.5px; }
+}

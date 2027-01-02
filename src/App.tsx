@@ -12,6 +12,7 @@ import { TEXT } from './constants/text.ts'
 import type { TestMode } from './types.ts'
 import Hub from './components/Hub.tsx'
 import Home from './components/Home.tsx'
+import AdmissionsPage from './components/AdmissionsPage.tsx'
 import TabBar from './components/TabBar.tsx'
 import { InstallButton, InstallSheet, InstallFooterLink } from './components/InstallApp.tsx'
 import { IconBack } from './components/icons.tsx'
@@ -34,7 +35,8 @@ const NAV = [
   { path: '/subjects', label: TEXT.common.subjects, key: 'subjects' },
   { path: '/notes', label: TEXT.common.notes, key: 'notes' },
   { path: '/pyq', label: TEXT.common.pyqs, key: 'pyq' },
-  { path: '/syllabus', label: TEXT.common.syllabus, key: 'syllabus' }
+  { path: '/syllabus', label: TEXT.common.syllabus, key: 'syllabus' },
+  { path: '/admissions', label: TEXT.common.admissions, key: 'admissions' }
 ]
 
 export default function App() {
@@ -116,6 +118,7 @@ export default function App() {
     if (isHub) seo = pageSeo({ kind: 'hub' })
     else if (key === '') seo = pageSeo({ kind: 'home', exam })
     else if (key === 'syllabus') seo = pageSeo({ kind: 'syllabus', exam })
+    else if (key === 'admissions' && route.parts.length === 1) seo = pageSeo({ kind: 'admissions', exam })
     else if (key === 'subjects') seo = pageSeo({ kind: 'subjects', exam })
     else if (key === 'subject' && exam.getSubject(route.parts[1])) seo = pageSeo({ kind: 'subject', exam, subject: exam.getSubject(route.parts[1]) })
     else if (key === 'topic' && exam.getTopic(route.parts[1])) seo = pageSeo({ kind: 'topic', exam, topic: exam.getTopic(route.parts[1]) })
@@ -137,6 +140,7 @@ export default function App() {
   else if (key === 'topic') page = <TopicPage key={route.parts[1]} id={route.parts[1]} />
   else if (key === 'pyq') page = <PYQPage key={`${ctxExamId}-${route.parts[1] || 'latest'}`} initialYear={route.parts[1] || route.query.get('year')} />
   else if (key === 'syllabus') page = <SyllabusPage />
+  else if (key === 'admissions' && route.parts.length === 1) page = <AdmissionsPage key={ctxExamId} examId={ctxExamId} examLabel={ctx.exam.shortName} />
   else if (key === 'notes') page = route.parts[1] ? <NotesPage key={`${ctxExamId}-${route.parts[1]}`} id={route.parts[1]} /> : <NotesIndex />
   else if (key === 'setup') page = <TestSetup key={`${ctxExamId}-${route.parts[1]}-${route.parts[2]}`} mode={(route.parts[1] || 'topic') as TestMode} id={route.parts[2]} />
   else if (key === 'test') page = session.test ? <TestRunner /> : <NotFound reason="no-test" />
@@ -172,7 +176,7 @@ export default function App() {
               {!inTest && !isHub && NAV.map(n => {
                 const active = key === n.key || (n.key === 'subjects' && (key === 'subject' || key === 'topic'))
                 return (
-                  <a key={n.path} href={href(n.path)} className={`nav-link ${active ? 'active' : ''}`}>
+                  <a key={n.path} href={href(n.path)} className={`nav-link ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
                     {active && <Glider id="nav-pill" className="nav-pill" />}
                     <span className="nav-label">{n.label}</span>
                   </a>
